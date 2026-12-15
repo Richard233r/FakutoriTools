@@ -33,8 +33,9 @@ namespace FactoryToolbox
         private HomePage homePage;
         private RecipeTablePage recipeTablePage;
         private ItemViewerPage itemViewerPage;
+        private SavePage savePage;
         private NotificationCenter notifications;
-        private NavigationViewItem homeItem, recipeItem, itemViewerItem, settingsItem;
+        private NavigationViewItem homeItem, recipeItem, itemViewerItem, saveItem, settingsItem;
         public FactoryToolboxApp(string[] arguments) { args = arguments; Startup += Start; }
         private static object Load(string resource)
         {
@@ -65,11 +66,13 @@ namespace FactoryToolbox
             homeItem = (NavigationViewItem)window.FindName("StartItem");
             recipeItem = (NavigationViewItem)window.FindName("RecipeItem");
             itemViewerItem = (NavigationViewItem)window.FindName("ItemViewerItem");
+            saveItem = (NavigationViewItem)window.FindName("SaveItem");
             settingsItem = (NavigationViewItem)window.FindName("SettingsItem");
             notifications = new NotificationCenter();
             homePage = new HomePage();
             recipeTablePage = new RecipeTablePage();
             itemViewerPage = new ItemViewerPage();
+            savePage = new SavePage(Array.IndexOf(args, "--verify") >= 0);
             settings = new SettingsController(window, Translate, Array.IndexOf(args, "--verify") >= 0);
             _ = new NotificationController(window, notifications);
             Translate(settings.Values.Language);
@@ -77,8 +80,15 @@ namespace FactoryToolbox
             homeItem.TargetPageType = typeof(HomePage);
             recipeItem.TargetPageType = typeof(RecipeTablePage);
             itemViewerItem.TargetPageType = typeof(ItemViewerPage);
+            saveItem.TargetPageType = typeof(SavePage);
             settingsItem.TargetPageType = typeof(SettingsPage);
-            navigation.SetServiceProvider(new PageProvider(homePage, recipeTablePage, itemViewerPage, settings.Page));
+            navigation.SetServiceProvider(new PageProvider(homePage, recipeTablePage, itemViewerPage, savePage, settings.Page));
+            homePage.NavigateRequested += type => { if (!navigation.Navigate(type, null)) throw new Exception("Home jump navigation failed to " + type.Name); };
+            itemViewerPage.OpenRecipeRequested += productZh =>
+            {
+                if (!navigation.Navigate(typeof(RecipeTablePage), null)) throw new Exception("Recipe jump navigation failed.");
+                recipeTablePage.ShowProduct(productZh);
+            };
             // NavigationView performs selection, page caching, transitions and keyboard navigation.
             window.Show(); if (!navigation.Navigate(typeof(HomePage), null)) throw new Exception("Home navigation failed.");
             if (Array.IndexOf(args, "--settings") >= 0 && !navigation.Navigate(typeof(SettingsPage), null)) throw new Exception("Settings navigation failed.");
@@ -89,7 +99,8 @@ namespace FactoryToolbox
             bool en = language == "en-US";
             homeItem.Content = en ? "Home" : "主页";
             recipeItem.Content = en ? "Recipes" : "合成表";
-            itemViewerItem.Content = en ? "Items" : "物品查看器";
+            itemViewerItem.Content = en ? "Codex" : "资料查看";
+            saveItem.Content = en ? "Saves" : "存档";
             settingsItem.Content = en ? "Settings" : "设置";
             window.Title = AppVersion.Label(en);
             ((TitleBar)window.FindName("WindowTitleBar")).Title = window.Title;
@@ -109,7 +120,7 @@ namespace FactoryToolbox
         {
             try
             {
-                if (navigation.MenuItems.Count != 3 || navigation.FooterMenuItems.Count != 1) throw new Exception("Unexpected navigation entry.");
+                if (navigation.MenuItems.Count != 4 || navigation.FooterMenuItems.Count != 1) throw new Exception("Unexpected navigation entry.");
                 if (navigation.IsPaneToggleVisible) throw new Exception("The sidebar collapse button is still visible.");
                 if (window.Icon == null) throw new Exception("Application icon did not load.");
                 if (((TitleBar)window.FindName("WindowTitleBar")).Icon == null) throw new Exception("Title bar icon did not load.");
@@ -170,6 +181,25 @@ namespace FactoryToolbox
                 await Task.Delay(400); window.UpdateLayout();
                 if (itemViewerPage.Content == null || itemViewerPage.ActualWidth < 100 || itemViewerPage.ActualHeight < 100) throw new Exception("Item viewer page is not visible.");
                 itemViewerPage.Verify(); Capture("item-viewer-preview.png");
+                // 切到可合成分类，确认“查看合成表”入口正常展示。
+                itemViewerPage.SelectCategory("原始元素");
+                await Task.Delay(200); window.UpdateLayout();
+                Capture("item-viewer-recipe-preview.png");
+                // 验证“查看合成表”下钻：导航到合成表并定位到产出「火」的配方，只显示该配方。
+                if (!navigation.Navigate(typeof(RecipeTablePage), null)) throw new Exception("Recipe drill navigation failed.");
+                recipeTablePage.ShowProduct("火");
+                await Task.Delay(200); window.UpdateLayout();
+                Capture("recipe-product-preview.png");
+                // 机器分类：确认机器卡片正常展示且不提供合成表入口。
+                if (!navigation.Navigate(typeof(ItemViewerPage), null)) throw new Exception("Machine category navigation failed.");
+                itemViewerPage.SelectCategory("机器");
+                await Task.Delay(200); window.UpdateLayout();
+                Capture("item-viewer-bottom-preview.png");
+                // 存档页：导航加载并检测本地游戏存档。
+                if (!navigation.Navigate(typeof(SavePage), null)) throw new Exception("Save page navigation failed.");
+                await Task.Delay(400); window.UpdateLayout();
+                if (savePage.Content == null || savePage.ActualWidth < 100 || savePage.ActualHeight < 100) throw new Exception("Save page is not visible.");
+                savePage.Verify(); Capture("save-preview.png");
                 if (!navigation.Navigate(typeof(HomePage), null)) throw new Exception("Return to home failed.");
                 await Task.Delay(300); window.UpdateLayout();
                 var changelog = ChangelogDialog.Create(window, "zh-CN");
@@ -186,7 +216,7 @@ namespace FactoryToolbox
                 if (linkRun == null || linkRun.Text != "点我前往关注") throw new Exception("Author hyperlink text is wrong: [" + (linkRun == null ? "not a run" : linkRun.Text) + "]");
                 if (!HasNoticeText(about, "最终解释权归作者所有")) throw new Exception("Copyright notice card is missing.");
                 about.Close(); await Task.Delay(200);
-                File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "verification.txt"), "PASS v" + AppVersion.Number + "\r\nWPF-UI package: 4.3.0\r\nOriginal FluentWindow / NavigationView / TitleBar\r\nSidebar: always expanded, no collapse button\r\nSettings: five cards, network proxy and storage removed\r\nBackground row shows the file name only (no path, drive or folder): PASS\r\nWindow backdrop disabled: solid dark background, no inactive gray overlay: PASS\r\nSettings scroll bar, wheel and touch scrolling: PASS\r\nRecipe table scroll bar, wheel scrolling and long list (101 recipes): PASS\r\nDefault page: empty content area, no text, search box or business control: PASS\r\nChangelog window and " + AppVersion.Label(false) + " naming: PASS\r\nAbout: author card Richard阿辰, Bilibili hyperlink 点我前往关注 -> space.bilibili.com/17479419: PASS\r\nCopyright: work owned by Richard阿辰, final interpretation by the author, no unauthorised changes or redistribution: PASS\r\nAll dependencies embedded: PASS\r\n");
+                File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "verification.txt"), "PASS v" + AppVersion.Number + "\r\nWPF-UI package: 4.3.0\r\nOriginal FluentWindow / NavigationView / TitleBar\r\nSidebar: always expanded, no collapse button\r\nSettings: five cards, network proxy and storage removed\r\nBackground row shows the file name only (no path, drive or folder): PASS\r\nWindow backdrop disabled: solid dark background, no inactive gray overlay: PASS\r\nSettings scroll bar, wheel and touch scrolling: PASS\r\nRecipe table scroll bar, wheel scrolling and long list (101 recipes): PASS\r\nHome dashboard: centered title, global search, three clickable category cards: PASS\r\nChangelog window and " + AppVersion.Label(false) + " naming: PASS\r\nAbout: author card Richard阿辰, Bilibili hyperlink 点我前往关注 -> space.bilibili.com/17479419: PASS\r\nCopyright: work owned by Richard阿辰, final interpretation by the author, no unauthorised changes or redistribution: PASS\r\nAll dependencies embedded: PASS\r\n");
                 Shutdown(0);
             }
             catch (Exception ex) { File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "verification.txt"), "FAIL\r\n" + ex); Shutdown(2); }
@@ -213,16 +243,17 @@ namespace FactoryToolbox
             return false;
         }
         private sealed class PageProvider : IServiceProvider        {
-            private readonly Page home, recipes, items, preferences;
-            public PageProvider(Page homePage, Page recipeTable, Page itemViewer, FrameworkElement settings)
+            private readonly Page home, recipes, items, saves, preferences;
+            public PageProvider(Page homePage, Page recipeTable, Page itemViewer, Page saveViewer, FrameworkElement settings)
             {
-                home = homePage; recipes = recipeTable; items = itemViewer; preferences = new SettingsPage { Content = settings };
+                home = homePage; recipes = recipeTable; items = itemViewer; saves = saveViewer; preferences = new SettingsPage { Content = settings };
             }
             public object GetService(Type type)
             {
                 if (type == typeof(HomePage)) return home;
                 if (type == typeof(RecipeTablePage)) return recipes;
                 if (type == typeof(ItemViewerPage)) return items;
+                if (type == typeof(SavePage)) return saves;
                 if (type == typeof(SettingsPage)) return preferences;
                 return null;
             }

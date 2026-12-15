@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -148,7 +150,7 @@ namespace FactoryToolbox
             }
         }
 
-        private void SelectGroup(RecipeGroup group, Button button)
+        private void SelectGroup(RecipeGroup group, Button button, string filterProduct = null)
         {
             selectedGroup = group;
             foreach (var child in groupPanel.Children)
@@ -160,11 +162,31 @@ namespace FactoryToolbox
             groupTitle.Text = group.Title;
             groupDesc.Text = group.Desc;
             recipePanel.Children.Clear();
-            foreach (var recipe in group.Items)
+            IEnumerable<RecipeView> recipes = group.Items;
+            if (!string.IsNullOrEmpty(filterProduct))
+            {
+                recipes = recipes.Where(r => r.ProductZh == filterProduct);
+            }
+            foreach (var recipe in recipes)
             {
                 recipePanel.Children.Add(BuildCard(recipe));
             }
             scroll.ScrollToTop();
+        }
+
+        // 从资料查看页跳转：定位到产出指定材料的配方所在分组，并只显示该材料的配方。
+        public void ShowProduct(string productZh)
+        {
+            if (string.IsNullOrEmpty(productZh)) return;
+            for (var i = 0; i < RecipeData.Groups.Count; i++)
+            {
+                var group = RecipeData.Groups[i];
+                if (group.Items.Any(r => r.ProductZh == productZh))
+                {
+                    SelectGroup(group, (Button)groupPanel.Children[i], productZh);
+                    return;
+                }
+            }
         }
 
         // 与设置页共用同一套滚轮滚动逻辑。
@@ -195,9 +217,21 @@ namespace FactoryToolbox
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             var ingWrap = new WrapPanel();
-            foreach (var ing in recipe.Ingredients)
+            for (var i = 0; i < recipe.Ingredients.Count; i++)
             {
-                ingWrap.Children.Add(BuildIngredientTile(ing));
+                if (i > 0)
+                {
+                    var plus = new TextBlock
+                    {
+                        Text = "+",
+                        FontSize = 16,
+                        Margin = new Thickness(0, 0, 8, 0),
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    plus.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
+                    ingWrap.Children.Add(plus);
+                }
+                ingWrap.Children.Add(BuildIngredientTile(recipe.Ingredients[i]));
             }
             Grid.SetColumn(ingWrap, 0);
 

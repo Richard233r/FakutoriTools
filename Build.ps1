@@ -45,15 +45,23 @@ $compilerArgs += '/win32icon:' + $iconPath
 $compilerArgs += '/resource:' + $iconPath + ',Assets.AppIcon.ico'
 foreach($notice in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'licenses') -File){ $compilerArgs += '/resource:' + $notice.FullName + ',Licenses.' + $notice.Name }
 foreach($icon in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'assets/recipe-icons') -Filter '*.png'){ $compilerArgs += '/resource:' + $icon.FullName + ',RecipeIcons.' + $icon.Name }
+foreach($icon in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'assets/codex-icons') -Filter '*.png'){ $compilerArgs += '/resource:' + $icon.FullName + ',CodexIcons.' + $icon.Name }
 foreach ($library in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'lib') -Filter '*.dll') {
     $compilerArgs += '/reference:' + $library.FullName
     $compilerArgs += '/resource:' + $library.FullName + ',Dependencies.' + $library.Name
 }
 foreach ($file in @('MainWindow.xaml','Resources.xaml')) { $compilerArgs += '/resource:' + (Join-Path $sourceDir $file) + ',App.' + $file }
 foreach ($page in Get-ChildItem -LiteralPath (Join-Path $sourceDir 'Pages') -Filter '*.xaml') { $compilerArgs += '/resource:' + $page.FullName + ',App.Pages.' + $page.Name }
-foreach ($file in @('Bootstrap.cs','App.cs','Version.g.cs','SettingsController.cs','SettingsRendering.cs','HomePage.cs','RecipeData.cs','RecipeTablePage.cs','ItemViewerPage.cs','ChangelogDialog.cs','AnimatedNavigationSelectionIndicatorBehavior.cs','NotificationCenter.cs','NotificationController.cs')) { $compilerArgs += Join-Path $sourceDir $file }
+foreach ($file in @('Bootstrap.cs','App.cs','Version.g.cs','SettingsController.cs','SettingsRendering.cs','HomePage.cs','RecipeData.cs','CodexData.cs','RecipeTablePage.cs','ItemViewerPage.cs','SavePage.cs','ChangelogDialog.cs','AnimatedNavigationSelectionIndicatorBehavior.cs','NotificationCenter.cs','NotificationController.cs')) { $compilerArgs += Join-Path $sourceDir $file }
 if ($PrepareResourcesOnly) { return }
-& $compilerPath @compilerArgs
+# 资源数量较多，直接命令行会超出 Windows 命令行长度限制，改用编译器响应文件传入全部参数。
+$rsp = Join-Path $projectRoot 'work\csc.rsp'
+New-Item -ItemType Directory -Force -Path (Split-Path $rsp) | Out-Null
+$rspLines = foreach ($a in $compilerArgs) {
+    if ($a -match '\s') { '"' + ($a -replace '"', '\"') + '"' } else { $a }
+}
+[IO.File]::WriteAllLines($rsp, $rspLines, (New-Object System.Text.UTF8Encoding($false)))
+& $compilerPath ('@' + $rsp)
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 Write-Host ('Built: ' + $exePath)
 if ($Verify) {
@@ -66,29 +74,30 @@ if ($Verify) {
 }
 if ($Package) {
     # Every update ships a fresh package carrying its own version in the file name.
+    $displayName = '万物工厂工具箱 v' + $version
     $packageDir = if ($env:FACTORYTOOLBOX_PACKAGE_DIR) { $env:FACTORYTOOLBOX_PACKAGE_DIR } else { Join-Path $projectRoot 'dist' }
     New-Item -ItemType Directory -Path $packageDir -Force | Out-Null
-    $stage = Join-Path $packageDir ('_stage/万物工厂工具箱-v' + $version + '-源码')
+    $stage = Join-Path $packageDir ('_stage/' + $displayName + ' 源码')
     if (Test-Path -LiteralPath (Join-Path $packageDir '_stage')) { Remove-Item -LiteralPath (Join-Path $packageDir '_stage') -Recurse -Force }
     New-Item -ItemType Directory -Path $stage -Force | Out-Null
     foreach ($folder in @('assets','lib','licenses','src','tools')) { Copy-Item -LiteralPath (Join-Path $projectRoot $folder) -Destination $stage -Recurse -Force }
     New-Item -ItemType Directory -Path (Join-Path $stage 'bin') -Force | Out-Null
-    Copy-Item -LiteralPath $exePath -Destination (Join-Path $stage 'bin/万物工厂工具箱.exe') -Force
+    Copy-Item -LiteralPath $exePath -Destination (Join-Path $stage ('bin/' + $displayName + '.exe')) -Force
     foreach ($file in @('Build.cmd','Build.ps1','Run.cmd','README.md','version.txt')) { Copy-Item -LiteralPath (Join-Path $projectRoot $file) -Destination $stage -Force }
-    $zip = Join-Path $packageDir ('万物工厂工具箱-v' + $version + '-源码.zip')
+    $zip = Join-Path $packageDir ($displayName + ' 源码.zip')
     if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
     Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
     Remove-Item -LiteralPath (Join-Path $packageDir '_stage') -Recurse -Force
     Write-Host ('Packaged: ' + $zip)
     # Standalone build: one EXE alone in its own versioned folder, nothing else inside.
-    $standaloneDir = Join-Path $packageDir ('万物工厂工具箱-v' + $version + '-独立版')
+    $standaloneDir = Join-Path $packageDir $displayName
     if (Test-Path -LiteralPath $standaloneDir) { Remove-Item -LiteralPath $standaloneDir -Recurse -Force }
     New-Item -ItemType Directory -Path $standaloneDir -Force | Out-Null
-    Copy-Item -LiteralPath $exePath -Destination (Join-Path $standaloneDir '万物工厂工具箱.exe') -Force
+    Copy-Item -LiteralPath $exePath -Destination (Join-Path $standaloneDir ($displayName + '.exe')) -Force
     $guide = @"
-万物工厂工具箱 v$version 独立版
+$displayName 独立版
 
-1. 本文件夹里只有 万物工厂工具箱.exe，双击即可运行，不需要安装。
+1. 本文件夹里只有 $displayName.exe，双击即可运行，不需要安装。
 2. 界面库、依赖与 MiSans 字体全部内嵌在 EXE 内，同目录不需要任何 DLL、配置或字体。
 3. 运行需要 Windows 自带的 .NET Framework 4.8（Windows 10 1803 及以上默认自带）。
 4. 设置保存在 %LOCALAPPDATA%\FactoryToolbox\settings.xml，与 EXE 所在位置无关，换文件夹不影响已有设置。
