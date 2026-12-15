@@ -32,7 +32,7 @@ namespace FactoryToolbox
         public RecipeTablePage()
         {
             root = new Grid();
-            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(196) });
+            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(128) });
             root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
             var leftScroll = new ScrollViewer
@@ -40,7 +40,7 @@ namespace FactoryToolbox
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                 PanningMode = PanningMode.VerticalOnly,
-                Margin = new Thickness(12, 16, 6, 16)
+                Margin = new Thickness(8, 16, 4, 16)
             };
             groupPanel = new StackPanel();
             leftScroll.Content = groupPanel;
@@ -121,21 +121,16 @@ namespace FactoryToolbox
             groupPanel.Children.Clear();
             foreach (var g in RecipeData.Groups)
             {
-                var title = new TextBlock { Text = g.Title, FontSize = 13, TextWrapping = TextWrapping.Wrap };
+                var title = new TextBlock { Text = g.Title, FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
                 title.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
-                var count = new TextBlock { Text = g.Items.Count + " 条配方", FontSize = 11 };
-                count.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
-                var stack = new StackPanel();
-                stack.Children.Add(title);
-                stack.Children.Add(count);
 
                 var btn = new Button
                 {
-                    Content = stack,
+                    Content = title,
                     Appearance = ControlAppearance.Transparent,
                     HorizontalAlignment = HorizontalAlignment.Stretch,
-                    Padding = new Thickness(12, 10, 12, 10),
-                    Margin = new Thickness(0, 0, 0, 6),
+                    Padding = new Thickness(10, 8, 10, 8),
+                    Margin = new Thickness(0, 0, 0, 4),
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     Tag = g
                 };
@@ -228,7 +223,8 @@ namespace FactoryToolbox
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(12),
                 Margin = new Thickness(0, 0, 0, 10),
-                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Width = RecipeIndex.CardWidth,
                 Tag = recipe.ProductZh
             };
             if (recipe.ProductZh == selectedProductZh)
@@ -272,7 +268,7 @@ namespace FactoryToolbox
             {
                 Text = "→",
                 FontSize = 18,
-                Margin = new Thickness(12, 0, 12, 0),
+                Margin = new Thickness(8, 0, 8, 0),
                 VerticalAlignment = VerticalAlignment.Center
             };
             arrow.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");

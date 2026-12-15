@@ -81,6 +81,9 @@ namespace FactoryToolbox
 
         public static BitmapSource LoadRecipeIcon(string name) => IconCache.Recipe(name);
 
+        // 配方卡片统一宽度：以三种材料合成一种材料的卡片为基准，二合一卡片保持相同宽度。
+        public const double CardWidth = 480;
+
         // 详情页静态配方卡片：原料 + 箭头 + 产物，不携带点击跳转（点击行为由列表页负责）。
         public static Border BuildRecipeCard(RecipeView recipe)
         {
@@ -89,7 +92,8 @@ namespace FactoryToolbox
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(12),
                 Margin = new Thickness(0, 0, 0, 10),
-                HorizontalAlignment = HorizontalAlignment.Stretch
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Width = CardWidth
             };
             card.SetResourceReference(Border.BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
 
@@ -122,7 +126,7 @@ namespace FactoryToolbox
             {
                 Text = "→",
                 FontSize = 18,
-                Margin = new Thickness(12, 0, 12, 0),
+                Margin = new Thickness(8, 0, 8, 0),
                 VerticalAlignment = VerticalAlignment.Center
             };
             arrow.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
