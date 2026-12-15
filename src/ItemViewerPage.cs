@@ -13,17 +13,24 @@ using Image = System.Windows.Controls.Image;
 
 namespace FactoryToolbox
 {
-    // 图鉴页：左侧为全部元素/机器列表（按游戏内分类分组），右侧展示所选项的详情。
+    // 图鉴页三栏：左侧分类小侧栏（点击切换分类），中间当前分类的条目列表，右侧展示所选项详情。
     // 可合成的材料在详情区提供“查看合成表”入口，跳转合成表并定位对应配方。
     public sealed class ItemViewerPage : Page
     {
-        private readonly StackPanel listPanel;
-        private readonly StackPanel detailPanel;
-        private readonly ScrollViewer scroll;
         private readonly Grid root;
+        private readonly ScrollViewer categoryScroll;
+        private readonly StackPanel categoryPanel;
+        private readonly ScrollViewer itemScroll;
+        private readonly StackPanel itemPanel;
+        private readonly ScrollViewer detailScroll;
+        private readonly StackPanel detailPanel;
         private FrameworkElement navigationViewport;
+
+        private readonly Dictionary<string, Button> categoryButtons = new Dictionary<string, Button>();
+        private readonly Dictionary<string, Button> itemButtons = new Dictionary<string, Button>();
+
         private CodexEntry selected;
-        private readonly Dictionary<string, Button> rowButtons = new Dictionary<string, Button>();
+        private string selectedCategory;
         private readonly HashSet<string> craftableProducts;
 
         // 跳转到合成表并定位到对应材料的配方。
@@ -32,24 +39,38 @@ namespace FactoryToolbox
         public ItemViewerPage()
         {
             root = new Grid();
-            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });
+            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(180) });
+            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(230) });
             root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            // 左侧全部列表：分类标题 + 条目行。
-            var leftScroll = new ScrollViewer
+            // 左侧分类小侧栏。
+            categoryScroll = new ScrollViewer
             {
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                 PanningMode = PanningMode.VerticalOnly,
                 Margin = new Thickness(12, 16, 6, 16)
             };
-            listPanel = new StackPanel();
-            leftScroll.Content = listPanel;
-            Grid.SetColumn(leftScroll, 0);
-            root.Children.Add(leftScroll);
+            categoryPanel = new StackPanel();
+            categoryScroll.Content = categoryPanel;
+            Grid.SetColumn(categoryScroll, 0);
+            root.Children.Add(categoryScroll);
+
+            // 中间当前分类条目列表。
+            itemScroll = new ScrollViewer
+            {
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                PanningMode = PanningMode.VerticalOnly,
+                Margin = new Thickness(6, 16, 6, 16)
+            };
+            itemPanel = new StackPanel();
+            itemScroll.Content = itemPanel;
+            Grid.SetColumn(itemScroll, 1);
+            root.Children.Add(itemScroll);
 
             // 右侧详情区。
-            var rightScroll = new ScrollViewer
+            detailScroll = new ScrollViewer
             {
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
@@ -58,11 +79,10 @@ namespace FactoryToolbox
                 Margin = new Thickness(16, 16, 16, 16)
             };
             detailPanel = new StackPanel { Margin = new Thickness(4, 4, 4, 4) };
-            rightScroll.Content = detailPanel;
-            Grid.SetColumn(rightScroll, 1);
-            root.Children.Add(rightScroll);
+            detailScroll.Content = detailPanel;
+            Grid.SetColumn(detailScroll, 2);
+            root.Children.Add(detailScroll);
 
-            scroll = rightScroll;
             Content = root;
 
             // 可合成产物集合：材料名与配方产物名一致时才展示“查看合成表”。
@@ -76,17 +96,17 @@ namespace FactoryToolbox
             }
 
             Loaded += delegate { ApplyViewportHeight(); };
-            scroll.PreviewMouseWheel += delegate (object sender, MouseWheelEventArgs e)
+            detailScroll.PreviewMouseWheel += delegate (object sender, MouseWheelEventArgs e)
             {
                 if (ScrollByWheel(e.Delta)) e.Handled = true;
             };
 
-            BuildList();
-            var first = CodexData.Entries.FirstOrDefault();
-            if (first != null) SelectEntry(first);
+            BuildCategories();
+            var firstCategory = categoryButtons.Keys.FirstOrDefault();
+            if (firstCategory != null) SelectCategory(firstCategory);
         }
 
-        public ScrollViewer Scroll { get { return scroll; } }
+        public ScrollViewer Scroll { get { return detailScroll; } }
 
         private void ApplyViewportHeight()
         {
@@ -102,40 +122,88 @@ namespace FactoryToolbox
             {
                 var viewportHeight = navigationViewport.ActualHeight;
                 root.MaxHeight = viewportHeight;
-                scroll.MaxHeight = viewportHeight;
+                detailScroll.MaxHeight = viewportHeight;
             }
         }
 
-        private void BuildList()
+        private void BuildCategories()
         {
-            listPanel.Children.Clear();
-            rowButtons.Clear();
+            categoryPanel.Children.Clear();
+            categoryButtons.Clear();
 
-            string currentCat = null;
-            foreach (var entry in CodexData.Entries)
+            var categories = CodexData.Entries.Select(e => e.CatZh).Distinct().ToList();
+            foreach (var cat in categories)
             {
-                if (entry.CatZh != currentCat)
-                {
-                    currentCat = entry.CatZh;
-                    var header = new TextBlock
-                    {
-                        Text = currentCat,
-                        FontSize = 12,
-                        FontWeight = FontWeights.SemiBold,
-                        Margin = new Thickness(8, 10, 8, 6),
-                        TextWrapping = TextWrapping.Wrap
-                    };
-                    header.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
-                    listPanel.Children.Add(header);
-                }
+                var count = CodexData.Entries.Count(e => e.CatZh == cat);
 
-                var row = BuildRow(entry);
-                rowButtons[entry.Key] = row;
-                listPanel.Children.Add(row);
+                var title = new TextBlock
+                {
+                    Text = cat,
+                    FontSize = 13,
+                    TextWrapping = TextWrapping.Wrap
+                };
+                title.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
+
+                var badge = new TextBlock
+                {
+                    Text = count + " 个",
+                    FontSize = 11,
+                    Margin = new Thickness(0, 2, 0, 0)
+                };
+                badge.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
+
+                var stack = new StackPanel();
+                stack.Children.Add(title);
+                stack.Children.Add(badge);
+
+                var btn = new Button
+                {
+                    Content = stack,
+                    Appearance = ControlAppearance.Transparent,
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    Padding = new Thickness(12, 10, 12, 10),
+                    Margin = new Thickness(0, 0, 0, 6),
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Tag = cat
+                };
+                var captured = cat;
+                btn.Click += delegate { SelectCategory(captured); };
+                categoryButtons[cat] = btn;
+                categoryPanel.Children.Add(btn);
             }
         }
 
-        private Button BuildRow(CodexEntry entry)
+        // 从主页/侧栏跳转：切换到指定分类并选中其第一个条目。
+        public void SelectCategory(string catZh)
+        {
+            if (!categoryButtons.TryGetValue(catZh, out var activeBtn)) return;
+
+            selectedCategory = catZh;
+            foreach (var kv in categoryButtons)
+            {
+                kv.Value.SetResourceReference(BackgroundProperty, "Transparent");
+            }
+            activeBtn.SetResourceReference(BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
+
+            BuildItems(catZh);
+            var first = CodexData.Entries.FirstOrDefault(e => e.CatZh == catZh);
+            if (first != null) SelectEntry(first);
+        }
+
+        private void BuildItems(string catZh)
+        {
+            itemPanel.Children.Clear();
+            itemButtons.Clear();
+
+            foreach (var entry in CodexData.Entries.Where(e => e.CatZh == catZh))
+            {
+                var row = BuildItemRow(entry);
+                itemButtons[entry.Key] = row;
+                itemPanel.Children.Add(row);
+            }
+        }
+
+        private Button BuildItemRow(CodexEntry entry)
         {
             var icon = LoadIcon(entry.Icon);
             FrameworkElement iconBox = icon != null
@@ -170,20 +238,14 @@ namespace FactoryToolbox
             return btn;
         }
 
-        public void SelectCategory(string catZh)
-        {
-            var entry = CodexData.Entries.FirstOrDefault(e => e.CatZh == catZh);
-            if (entry != null) SelectEntry(entry);
-        }
-
         private void SelectEntry(CodexEntry entry)
         {
             selected = entry;
-            foreach (var kv in rowButtons)
+            foreach (var kv in itemButtons)
             {
                 kv.Value.SetResourceReference(BackgroundProperty, "Transparent");
             }
-            if (rowButtons.TryGetValue(entry.Key, out var btn))
+            if (itemButtons.TryGetValue(entry.Key, out var btn))
             {
                 btn.SetResourceReference(BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
             }
@@ -312,10 +374,10 @@ namespace FactoryToolbox
         // 与合成表页共用同一套滚轮滚动逻辑。
         internal bool ScrollByWheel(int delta)
         {
-            if (scroll.ScrollableHeight <= 0) return false;
-            double targetOffset = Math.Max(0, Math.Min(scroll.ScrollableHeight, scroll.VerticalOffset - delta));
-            if (Math.Abs(targetOffset - scroll.VerticalOffset) <= 0.1) return false;
-            scroll.ScrollToVerticalOffset(targetOffset);
+            if (detailScroll.ScrollableHeight <= 0) return false;
+            double targetOffset = Math.Max(0, Math.Min(detailScroll.ScrollableHeight, detailScroll.VerticalOffset - delta));
+            if (Math.Abs(targetOffset - detailScroll.VerticalOffset) <= 0.1) return false;
+            detailScroll.ScrollToVerticalOffset(targetOffset);
             return true;
         }
 
