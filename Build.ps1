@@ -46,6 +46,8 @@ $compilerArgs += '/resource:' + $iconPath + ',Assets.AppIcon.ico'
 foreach($notice in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'licenses') -File){ $compilerArgs += '/resource:' + $notice.FullName + ',Licenses.' + $notice.Name }
 foreach($icon in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'assets/recipe-icons') -Filter '*.png'){ $compilerArgs += '/resource:' + $icon.FullName + ',RecipeIcons.' + $icon.Name }
 foreach($icon in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'assets/codex-icons') -Filter '*.png'){ $compilerArgs += '/resource:' + $icon.FullName + ',CodexIcons.' + $icon.Name }
+$backgroundArt = Join-Path $projectRoot 'assets/cover-background.jpg'
+if (Test-Path -LiteralPath $backgroundArt) { $compilerArgs += '/resource:' + $backgroundArt + ',Assets.cover-background.jpg' }
 foreach ($library in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'lib') -Filter '*.dll') {
     $compilerArgs += '/reference:' + $library.FullName
     $compilerArgs += '/resource:' + $library.FullName + ',Dependencies.' + $library.Name

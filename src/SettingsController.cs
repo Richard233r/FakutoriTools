@@ -119,23 +119,23 @@ namespace FactoryToolbox
             if (box.SelectedItem == null) box.SelectedIndex = 0;
             box.SelectionChanged += delegate { if (!loading) changed((string)((ComboBoxItem)box.SelectedItem).Tag); }; return box;
         }
+        // 内置封面图作为固定背景：资源内嵌、写死填充方式与 30% 不透明度，不受设置项影响。
+        private const double BackgroundOpacity = 0.30;
         private void ApplyBackground()
         {
             imageError = ""; background.Source = null;
-            if (!string.IsNullOrEmpty(settings.ImagePath))
+            try
             {
-                try
+                var asm = System.Reflection.Assembly.GetExecutingAssembly();
+                using (Stream stream = asm.GetManifestResourceStream("Assets.cover-background.jpg"))
                 {
-                    BitmapImage bitmap = new BitmapImage(); bitmap.BeginInit(); bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                    using (FileStream stream = File.OpenRead(settings.ImagePath)) { bitmap.StreamSource = stream; bitmap.EndInit(); }
-                    bitmap.Freeze(); background.Source = bitmap;
+                    if (stream != null) background.Source = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
                 }
-                catch (Exception ex) { imageError = ex.Message; }
             }
-            Stretch mode; background.Stretch = Enum.TryParse<Stretch>(settings.Stretch, out mode) ? mode : Stretch.UniformToFill;
-            background.Opacity = settings.Opacity;
-            bool enabled = settings.BackgroundEnabled && background.Source != null;
-            background.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+            catch (Exception ex) { imageError = ex.Message; }
+            background.Stretch = Stretch.UniformToFill;
+            background.Opacity = BackgroundOpacity;
+            background.Visibility = background.Source != null ? Visibility.Visible : Visibility.Collapsed;
         }
         private void EnsureTray()
         {
@@ -147,32 +147,14 @@ namespace FactoryToolbox
             tray.ContextMenuStrip = menu; tray.DoubleClick += delegate { ShowWindow(); };
         }
         private void ShowWindow() { window.Show(); if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal; window.Activate(); }
-        // Verification helper: show a background file without touching the saved settings.
+        // 背景已写死为内置封面图，预览入口保留但不再切换本地图片。
         internal void PreviewBackground(string path, bool enabled)
         {
-            settings.ImagePath = path ?? "";
-            settings.BackgroundEnabled = enabled;
             ApplyBackground();
             Render();
         }
 
         public void Dispose() { if (tray != null) { tray.Visible = false; if (tray.ContextMenuStrip != null) tray.ContextMenuStrip.Dispose(); tray.Dispose(); tray = null; } }
-        // Reads the non-editable background name label straight from the settings page object graph.
-        private static System.Windows.Controls.TextBlock FindImageNameBox(StackPanel panel)
-        {
-            foreach (object child in panel.Children)
-            {
-                var expander = child as Wpf.Ui.Controls.CardExpander;
-                var body = expander == null ? null : expander.Content as StackPanel;
-                if (body == null) continue;
-                foreach (object line in body.Children)
-                {
-                    var label = line as System.Windows.Controls.TextBlock;
-                    if (label != null && (string)label.Tag == "BackgroundImageName") return label;
-                }
-            }
-            return null;
-        }
         public void Verify()
         {
             if (SectionCount != 5) throw new Exception("Expected five application settings cards.");
@@ -187,22 +169,9 @@ namespace FactoryToolbox
                 settings.Language = "en-US"; translateNavigation(settings.Language); Render();
                 if (((TextBlock)content.Children[0]).Text != "Software settings") throw new Exception("English UI did not apply.");
                 settings.Language = "zh-CN"; translateNavigation(settings.Language); Render();
-                byte[] pixels = new byte[] { 20, 90, 180, 255 };
-                BitmapSource source = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, pixels, 4);
-                PngBitmapEncoder encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(source));
-                string imagePath = Path.Combine(ConfigDirectory, "test-background.png");
-                using (Stream output = File.Create(imagePath)) encoder.Save(output);
-                settings.ImagePath = imagePath; settings.BackgroundEnabled = true; settings.Opacity = 0.73;
                 ApplyBackground();
-                if (background.Source == null || background.Visibility != Visibility.Visible || background.Opacity != 0.73) throw new Exception("Background settings did not apply.");
-                File.Delete(imagePath); // OnLoad must release the original file.
-                settings.ImagePath = ""; settings.BackgroundEnabled = false; settings.Opacity = 0.35; ApplyBackground();
-                // A deep path must still render as a bare file name, never as a folder or drive.
-                settings.ImagePath = "C:\\Users\\name\\Pictures\\壁纸 4K.png"; ApplyBackground(); Render();
-                var nameBox = FindImageNameBox(content);
-                if (nameBox == null) throw new Exception("The background image row is missing.");
-                if (nameBox.Text != "壁纸 4K.png" || nameBox.Text.IndexOf('\\') >= 0 || nameBox.Text.IndexOf('/') >= 0 || nameBox.Text.IndexOf(':') >= 0) throw new Exception("The background row still shows a path: " + nameBox.Text);
-                settings.ImagePath = ""; ApplyBackground(); Render();
+                if (background.Source == null) throw new Exception("Built-in background cover did not load.");
+                if (background.Visibility != Visibility.Visible || Math.Abs(background.Opacity - BackgroundOpacity) > 0.001) throw new Exception("Fixed background opacity is not 30%.");
                 EnsureTray();
                 if (tray == null || !tray.Visible || tray.ContextMenuStrip.Items.Count != 2) throw new Exception("Tray initialization failed.");
                 Dispose();

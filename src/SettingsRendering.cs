@@ -83,62 +83,7 @@ namespace FactoryToolbox
             ComboBox language = Combo(new[] { "简体中文", "English" }, new[] { "zh-CN", "en-US" }, settings.Language, delegate(string mode) { settings.Language = mode; Save(); translateNavigation(mode); Render(); }); language.Width = 200;
             OriginalCard(L("软件UI语言", "UI Language"), "UI Language", language, SymbolRegular.Globe24);
 
-            StackPanel backgroundBody = new StackPanel();
-            var backgroundExpander = OriginalExpander(L("主窗口自定义背景", "Custom window background"), L("使用本地图片装饰软件主窗口，可调整透明度和填充方式", "Use a local image and adjust opacity and scaling"), SymbolRegular.Image24, backgroundBody);
-            backgroundExpander.IsExpanded = true;
-            StackPanel pathAndButtons = new StackPanel();
-            StackPanel imageButtons = new StackPanel { Orientation = Orientation.Horizontal };
-            imageButtons.Children.Add(FluentButton(L("选择图片", "Choose image"), delegate
-            {
-                var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff" };
-                if (dialog.ShowDialog(window) == true)
-                {
-                    string previous = settings.ImagePath; settings.ImagePath = dialog.FileName; ApplyBackground();
-                    if (imageError != "") { settings.ImagePath = previous; ApplyBackground(); MessageBox.Show(window, L("无法读取图片，请重新选择。", "Cannot load the image. Choose another file.")); return; }
-                    settings.BackgroundEnabled = true; Save(); ApplyBackground(); Render();
-                }
-            }));
-            var clear = FluentButton(L("清除", "Clear"), delegate { settings.ImagePath = ""; settings.BackgroundEnabled = false; Save(); ApplyBackground(); Render(); }); clear.Margin = new Thickness(8, 0, 0, 0); imageButtons.Children.Add(clear);
-            backgroundBody.Children.Add(Row(L("启用背景图片", "Enable background image"), L("背景图层独立于文字与控件", "Background opacity does not affect text or controls"), Switch(settings.BackgroundEnabled, delegate(bool enabled) { settings.BackgroundEnabled = enabled; Save(); ApplyBackground(); })));
-            Divider(backgroundBody);
-            backgroundBody.Children.Add(Row(L("背景图片", "Background image"), L("支持常见图像格式", "Supports common image formats"), imageButtons));
-            // Only the file name is shown as a plain, non-editable label: the full path stays
-            // in the settings file, never on screen, and the name itself cannot be edited here.
-            string imageName = ShortImageName(settings.ImagePath);
-            bool hasName = imageName.Length > 0;
-            var imagePath = new System.Windows.Controls.TextBlock
-            {
-                Text = hasName ? imageName : L("尚未选择背景图片", "No background image selected"),
-                Tag = "BackgroundImageName",
-                ToolTip = hasName ? imageName : null,
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(16, 0, 40, 16)
-            };
-            imagePath.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, hasName ? "TextFillColorPrimaryBrush" : "TextFillColorTertiaryBrush");
-            backgroundBody.Children.Add(imagePath);
-            if (imageError != "") backgroundBody.Children.Add(Text(L("背景图片不可用，请重新选择。", "Background image unavailable. Choose it again."), true));
-            Divider(backgroundBody);
-            Grid opacityPanel = new Grid { Width = 200 }; opacityPanel.ColumnDefinitions.Add(new ColumnDefinition()); opacityPanel.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(48) });
-            var slider = new Slider
-            {
-                Minimum = 0,
-                Maximum = 1,
-                Value = settings.Opacity,
-                SmallChange = 0.01,
-                LargeChange = 0.05,
-                IsMoveToPointEnabled = false,
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, 8, 0)
-            };
-            var percent = Text(settings.Opacity.ToString("P0"), false); Grid.SetColumn(percent, 1); opacityPanel.Children.Add(slider); opacityPanel.Children.Add(percent);
-            slider.ValueChanged += delegate { if (!loading) { settings.Opacity = slider.Value; percent.Text = settings.Opacity.ToString("P0"); background.Opacity = settings.Opacity; } };
-            // DragCompleted covers thumb dragging; the left-button-up handler persists track/button steps.
-            slider.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(delegate { Save(); }));
-            slider.PreviewMouseLeftButtonUp += delegate { Save(); };
-            backgroundBody.Children.Add(Row(L("背景不透明度", "Background opacity"), L("数值越低，背景越淡，界面文字越清晰", "A lower value makes the background fainter"), opacityPanel));
-            Divider(backgroundBody);
-            var scaling = Combo(new[] { L("填充", "Fill"), L("等比填充", "Uniform to fill"), L("等比适应", "Uniform"), L("原始尺寸", "Original size") }, new[] { "Fill", "UniformToFill", "Uniform", "None" }, settings.Stretch, delegate(string mode) { settings.Stretch = mode; Save(); ApplyBackground(); }); scaling.Width = 200;
-            backgroundBody.Children.Add(Row(L("图片填充方式", "Image scaling"), L("控制图片在主窗口中的缩放和裁切方式", "Controls scaling and cropping in the main window"), scaling));
+            OriginalCard(L("主窗口背景", "Window background"), L("内置封面图固定展示，不透明度 30%，不可更换", "Built-in cover art at a fixed 30% opacity; not configurable"), Text(L("背景为内置封面图，不透明度固定 30%。", "The background is the built-in cover art at a fixed 30% opacity."), true), SymbolRegular.Image24);
 
             OriginalCard(L("退出时最小化到系统托盘", "Minimize to tray on close"), L("启用后关闭窗口继续运行，右键托盘图标退出", "Close to hide; right-click the tray icon to exit"), Switch(settings.ExitToTray, delegate(bool enabled) { settings.ExitToTray = enabled; Save(); }), SymbolRegular.WindowApps24);
             Heading(L("帮助", "Help"));
