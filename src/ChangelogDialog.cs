@@ -139,7 +139,9 @@ namespace FactoryToolbox
             var intro = Text(L("查看本次更新内容及之前版本的改动。", "Review this release and earlier changes."), true);
             intro.Margin = new Thickness(0, 0, 0, 16);
             panel.Children.Add(intro);
-            AddEntry(panel, "v8", "2026-12-15", true,
+            AddEntry(panel, "v9", "2026-12-15", true,
+                L("修复图鉴分类与材料连续切换时的卡顿：图标只解码一次并缓存，重复点击不再重建列表和详情。", "Fix lag when switching codex categories and items continuously: icons are decoded once and cached, repeated clicks no longer rebuild the list and detail."));
+            AddEntry(panel, "v8", "2026-12-15", false,
                 L("配方卡片内的原料、产物材料在卡片背景中保持上下垂直居中。", "Ingredient and product materials in recipe cards are vertically centered within the card background."));
             AddEntry(panel, "v7", "2026-12-15", false,
                 L("合成表中的原料、产物图标均可点击，直接跳转到对应材料的图鉴详情页。", "Ingredient and product icons in the recipe table are now clickable and open the matching codex detail page."),

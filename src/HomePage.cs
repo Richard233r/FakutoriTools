@@ -265,16 +265,7 @@ namespace FactoryToolbox
             return box;
         }
 
-        private static BitmapSource LoadIcon(string name)
-        {
-            if (string.IsNullOrEmpty(name)) return null;
-            var asm = Assembly.GetExecutingAssembly();
-            using (var stream = asm.GetManifestResourceStream("RecipeIcons." + name))
-            {
-                if (stream == null) return null;
-                return BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-            }
-        }
+        private static BitmapSource LoadIcon(string name) => IconCache.Recipe(name);
 
         // 与合成表/图鉴页共用同一套滚轮滚动逻辑。
         internal bool ScrollByWheel(int delta)

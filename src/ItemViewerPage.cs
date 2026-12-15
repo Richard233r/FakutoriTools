@@ -187,6 +187,8 @@ namespace FactoryToolbox
         public void SelectCategory(string catZh)
         {
             if (!categoryButtons.TryGetValue(catZh, out var activeBtn)) return;
+            // 重复点击当前分类时不重建列表与详情，避免连续切换时做无效布局。
+            if (catZh == selectedCategory) return;
 
             selectedCategory = catZh;
             foreach (var kv in categoryButtons)
@@ -250,6 +252,7 @@ namespace FactoryToolbox
 
         private void SelectEntry(CodexEntry entry)
         {
+            var sameEntry = selected != null && ReferenceEquals(selected, entry);
             selected = entry;
             foreach (var kv in itemButtons)
             {
@@ -259,6 +262,8 @@ namespace FactoryToolbox
             {
                 btn.SetResourceReference(BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
             }
+            // 重复点击当前材料时不重建详情，仅保持选中高亮。
+            if (sameEntry) return;
             RenderDetail(entry);
         }
 
@@ -449,16 +454,7 @@ namespace FactoryToolbox
             return box;
         }
 
-        private static BitmapSource LoadIcon(string name)
-        {
-            if (string.IsNullOrEmpty(name)) return null;
-            var asm = Assembly.GetExecutingAssembly();
-            using (var stream = asm.GetManifestResourceStream("CodexIcons." + name))
-            {
-                if (stream == null) return null;
-                return BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-            }
-        }
+        private static BitmapSource LoadIcon(string name) => IconCache.Codex(name);
 
         // 与合成表页共用同一套滚轮滚动逻辑。
         internal bool ScrollByWheel(int delta)

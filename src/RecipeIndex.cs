@@ -79,16 +79,7 @@ namespace FactoryToolbox
         public static List<RecipeView> UsedIn(string zh) =>
             _used.TryGetValue(zh ?? string.Empty, out var list) ? list : new List<RecipeView>();
 
-        public static BitmapSource LoadRecipeIcon(string name)
-        {
-            if (string.IsNullOrEmpty(name)) return null;
-            var asm = Assembly.GetExecutingAssembly();
-            using (var stream = asm.GetManifestResourceStream("RecipeIcons." + name))
-            {
-                if (stream == null) return null;
-                return BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-            }
-        }
+        public static BitmapSource LoadRecipeIcon(string name) => IconCache.Recipe(name);
 
         // 详情页静态配方卡片：原料 + 箭头 + 产物，不携带点击跳转（点击行为由列表页负责）。
         public static Border BuildRecipeCard(RecipeView recipe)
