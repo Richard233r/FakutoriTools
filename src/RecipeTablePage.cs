@@ -249,7 +249,7 @@ namespace FactoryToolbox
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            var ingWrap = new WrapPanel();
+            var ingWrap = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
             for (var i = 0; i < recipe.Ingredients.Count; i++)
             {
                 if (i > 0)
@@ -316,7 +316,7 @@ namespace FactoryToolbox
 
         private FrameworkElement BuildIngredientTile(RecipeIngredientView ing)
         {
-            var tile = new StackPanel { Width = 80, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Top };
+            var tile = new StackPanel { Width = 80, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
             var displayName = ing.Kind == "block" ? ing.Zh : ing.Label;
 
             if (ing.Kind == "block")
@@ -369,7 +369,7 @@ namespace FactoryToolbox
 
         private FrameworkElement BuildProductTile(RecipeView recipe)
         {
-            var tile = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right, MinWidth = 96 };
+            var tile = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, MinWidth = 96 };
             var icon = LoadIcon(recipe.ProductIcon);
             if (icon != null)
             {
@@ -403,7 +403,7 @@ namespace FactoryToolbox
                 Padding = new Thickness(0),
                 Background = System.Windows.Media.Brushes.Transparent,
                 HorizontalAlignment = alignment,
-                VerticalAlignment = VerticalAlignment.Top,
+                VerticalAlignment = VerticalAlignment.Center,
                 Cursor = System.Windows.Input.Cursors.Hand
             };
             var captured = zh;
