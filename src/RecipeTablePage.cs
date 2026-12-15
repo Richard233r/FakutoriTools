@@ -224,7 +224,7 @@ namespace FactoryToolbox
                 Padding = new Thickness(12),
                 Margin = new Thickness(0, 0, 0, 10),
                 HorizontalAlignment = HorizontalAlignment.Left,
-                Width = RecipeIndex.CardWidth,
+                Width = RecipeIndex.CardWidthFor(recipe.Ingredients.Count),
                 Tag = recipe.ProductZh
             };
             if (recipe.ProductZh == selectedProductZh)
@@ -245,7 +245,7 @@ namespace FactoryToolbox
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            var ingWrap = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+            var ingRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             for (var i = 0; i < recipe.Ingredients.Count; i++)
             {
                 if (i > 0)
@@ -258,11 +258,11 @@ namespace FactoryToolbox
                         VerticalAlignment = VerticalAlignment.Center
                     };
                     plus.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
-                    ingWrap.Children.Add(plus);
+                    ingRow.Children.Add(plus);
                 }
-                ingWrap.Children.Add(BuildIngredientTile(recipe.Ingredients[i]));
+                ingRow.Children.Add(BuildIngredientTile(recipe.Ingredients[i]));
             }
-            Grid.SetColumn(ingWrap, 0);
+            Grid.SetColumn(ingRow, 0);
 
             var arrow = new TextBlock
             {
@@ -277,7 +277,7 @@ namespace FactoryToolbox
             var product = BuildProductTile(recipe);
             Grid.SetColumn(product, 2);
 
-            top.Children.Add(ingWrap);
+            top.Children.Add(ingRow);
             top.Children.Add(arrow);
             top.Children.Add(product);
             stack.Children.Add(top);

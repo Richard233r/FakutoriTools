@@ -346,12 +346,21 @@ namespace FactoryToolbox
 
                 if (info.Tags.Count > 0)
                 {
-                    var tagStack = new StackPanel { Margin = new Thickness(0, 12, 0, 0) };
+                    // 单列 Auto Grid：属性卡片共享同一列宽（以最长文字卡片为基准等宽），整组左对齐、不占满整列。
+                    var tagGrid = new Grid
+                    {
+                        Margin = new Thickness(0, 12, 0, 0),
+                        HorizontalAlignment = HorizontalAlignment.Left
+                    };
+                    tagGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                     foreach (var tag in info.Tags)
                     {
-                        tagStack.Children.Add(BuildPropTagCard(tag));
+                        tagGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                        var card = BuildPropTagCard(tag);
+                        Grid.SetRow(card, tagGrid.RowDefinitions.Count - 1);
+                        tagGrid.Children.Add(card);
                     }
-                    detailPanel.Children.Add(tagStack);
+                    detailPanel.Children.Add(tagGrid);
                 }
             }
 
@@ -397,9 +406,7 @@ namespace FactoryToolbox
             {
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(12),
-                Margin = new Thickness(0, 0, 0, 8),
-                HorizontalAlignment = HorizontalAlignment.Left,
-                MaxWidth = 360
+                Margin = new Thickness(0, 0, 0, 8)
             };
             card.SetResourceReference(Border.BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
 
@@ -416,7 +423,7 @@ namespace FactoryToolbox
                 {
                     Text = tag.Desc,
                     FontSize = 12,
-                    TextWrapping = TextWrapping.Wrap,
+                    TextWrapping = TextWrapping.NoWrap,
                     Margin = new Thickness(0, 4, 0, 0),
                     LineHeight = 18
                 };

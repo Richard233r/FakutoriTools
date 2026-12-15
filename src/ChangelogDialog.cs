@@ -139,7 +139,10 @@ namespace FactoryToolbox
             var intro = Text(L("查看本次更新内容及之前版本的改动。", "Review this release and earlier changes."), true);
             intro.Margin = new Thickness(0, 0, 0, 16);
             panel.Children.Add(intro);
-            AddEntry(panel, "v11", "2026-12-15", true,
+            AddEntry(panel, "v12", "2026-12-15", true,
+                L("图鉴详情的属性卡片保持同一列宽（以最长文字卡片为准），整组左对齐不占满整列，说明文字单行完整展示、不截断。", "Codex detail property cards share one column width (based on the widest card), left-aligned without filling the column, with descriptions kept on one line and untruncated."),
+                L("四合一及以上配方卡片按原料数量放宽宽度，原料与产物保持单行排列，不再被三合一基准宽度挤压折行。", "Recipes with four or more ingredients widen their card by ingredient count; ingredients and product stay on one row, no longer squeezed by the three-ingredient baseline."));
+            AddEntry(panel, "v11", "2026-12-15", false,
                 L("图鉴详情的属性卡片左对齐、按内容收缩，最大宽度 360px，较长说明在该宽度内自动换行。", "Codex detail property cards are left-aligned and shrink to content, capped at 360px with long descriptions wrapping."));
             AddEntry(panel, "v10", "2026-12-15", false,
                 L("合成表左侧栏收窄为小侧边栏，只保留分组点击切换；配方卡片统一固定宽度，原料与产物间距收紧，背景不再占满整行。", "The recipe sidebar is slimmed to a small sidebar with only group switching; recipe cards use a fixed uniform width with tighter ingredient/arrow spacing and no full-width background."));

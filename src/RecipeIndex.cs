@@ -81,8 +81,16 @@ namespace FactoryToolbox
 
         public static BitmapSource LoadRecipeIcon(string name) => IconCache.Recipe(name);
 
-        // 配方卡片统一宽度：以三种材料合成一种材料的卡片为基准，二合一卡片保持相同宽度。
+        // 配方卡片基准宽度：以三种材料合成一种材料的卡片为准，二合一卡片保持相同宽度。
         public const double CardWidth = 480;
+
+        // 按原料数量计算卡片宽度：三合一及以内用基准宽度；四合一及以上按材料数量放宽，原料行保持单行。
+        // 槽位（实测）：原料格 90；加号 20；产物格 98；箭头 18；卡片内边距 24；余量 16。
+        public static double CardWidthFor(int ingredientCount)
+        {
+            if (ingredientCount <= 3) return CardWidth;
+            return ingredientCount * 90 + (ingredientCount - 1) * 20 + 98 + 18 + 24 + 16;
+        }
 
         // 详情页静态配方卡片：原料 + 箭头 + 产物，不携带点击跳转（点击行为由列表页负责）。
         public static Border BuildRecipeCard(RecipeView recipe)
@@ -93,7 +101,7 @@ namespace FactoryToolbox
                 Padding = new Thickness(12),
                 Margin = new Thickness(0, 0, 0, 10),
                 HorizontalAlignment = HorizontalAlignment.Left,
-                Width = CardWidth
+                Width = CardWidthFor(recipe.Ingredients.Count)
             };
             card.SetResourceReference(Border.BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
 
@@ -103,7 +111,7 @@ namespace FactoryToolbox
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            var ingWrap = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+            var ingRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             for (var i = 0; i < recipe.Ingredients.Count; i++)
             {
                 if (i > 0)
@@ -116,11 +124,11 @@ namespace FactoryToolbox
                         VerticalAlignment = VerticalAlignment.Center
                     };
                     plus.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
-                    ingWrap.Children.Add(plus);
+                    ingRow.Children.Add(plus);
                 }
-                ingWrap.Children.Add(BuildIngredientTile(recipe.Ingredients[i]));
+                ingRow.Children.Add(BuildIngredientTile(recipe.Ingredients[i]));
             }
-            Grid.SetColumn(ingWrap, 0);
+            Grid.SetColumn(ingRow, 0);
 
             var arrow = new TextBlock
             {
@@ -135,7 +143,7 @@ namespace FactoryToolbox
             var product = BuildProductTile(recipe);
             Grid.SetColumn(product, 2);
 
-            top.Children.Add(ingWrap);
+            top.Children.Add(ingRow);
             top.Children.Add(arrow);
             top.Children.Add(product);
             stack.Children.Add(top);
