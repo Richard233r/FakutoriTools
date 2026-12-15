@@ -26,6 +26,9 @@ namespace FactoryToolbox
         private RecipeGroup selectedGroup;
         private string selectedProductZh;
 
+        // 点击原料/产物图标时抛出材料中文名，由 App 跳转图鉴详情。
+        public event Action<string> OpenEntryRequested;
+
         public RecipeTablePage()
         {
             root = new Grid();
@@ -311,7 +314,7 @@ namespace FactoryToolbox
             return card;
         }
 
-        private StackPanel BuildIngredientTile(RecipeIngredientView ing)
+        private FrameworkElement BuildIngredientTile(RecipeIngredientView ing)
         {
             var tile = new StackPanel { Width = 80, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Top };
             var displayName = ing.Kind == "block" ? ing.Zh : ing.Label;
@@ -354,10 +357,17 @@ namespace FactoryToolbox
             };
             name.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
             tile.Children.Add(name);
+
+            if (ing.Kind == "block")
+            {
+                var zh = ing.Zh;
+                var button = MakeEntryButton(tile, zh, HorizontalAlignment.Left);
+                return button;
+            }
             return tile;
         }
 
-        private StackPanel BuildProductTile(RecipeView recipe)
+        private FrameworkElement BuildProductTile(RecipeView recipe)
         {
             var tile = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right, MinWidth = 96 };
             var icon = LoadIcon(recipe.ProductIcon);
@@ -380,7 +390,25 @@ namespace FactoryToolbox
             };
             name.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
             tile.Children.Add(name);
-            return tile;
+            return MakeEntryButton(tile, recipe.ProductZh, HorizontalAlignment.Right);
+        }
+
+        // 透明外观的可点击材料按钮，点击抛出材料中文名；不改变原有图标排版。
+        private Button MakeEntryButton(FrameworkElement content, string zh, HorizontalAlignment alignment)
+        {
+            var button = new Button
+            {
+                Content = content,
+                Appearance = ControlAppearance.Transparent,
+                Padding = new Thickness(0),
+                Background = System.Windows.Media.Brushes.Transparent,
+                HorizontalAlignment = alignment,
+                VerticalAlignment = VerticalAlignment.Top,
+                Cursor = System.Windows.Input.Cursors.Hand
+            };
+            var captured = zh;
+            button.Click += delegate { OpenEntryRequested?.Invoke(captured); };
+            return button;
         }
 
         private static readonly Dictionary<string, Color> ColorSwatches = new Dictionary<string, Color>

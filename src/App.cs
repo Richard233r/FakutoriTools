@@ -94,6 +94,11 @@ namespace FactoryToolbox
                 if (!navigation.Navigate(typeof(RecipeTablePage), null)) throw new Exception("Recipe jump navigation failed.");
                 recipeTablePage.ShowProduct(productZh);
             };
+            recipeTablePage.OpenEntryRequested += zh =>
+            {
+                if (!navigation.Navigate(typeof(ItemViewerPage), null)) throw new Exception("Entry detail navigation failed.");
+                itemViewerPage.SelectByZh(zh);
+            };
             // NavigationView performs selection, page caching, transitions and keyboard navigation.
             window.Show(); if (!navigation.Navigate(typeof(HomePage), null)) throw new Exception("Home navigation failed.");
             if (Array.IndexOf(args, "--settings") >= 0 && !navigation.Navigate(typeof(SettingsPage), null)) throw new Exception("Settings navigation failed.");

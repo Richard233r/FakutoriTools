@@ -139,7 +139,10 @@ namespace FactoryToolbox
             var intro = Text(L("查看本次更新内容及之前版本的改动。", "Review this release and earlier changes."), true);
             intro.Margin = new Thickness(0, 0, 0, 16);
             panel.Children.Add(intro);
-            AddEntry(panel, "v6", "2026-12-14", true,
+            AddEntry(panel, "v7", "2026-12-15", true,
+                L("合成表中的原料、产物图标均可点击，直接跳转到对应材料的图鉴详情页。", "Ingredient and product icons in the recipe table are now clickable and open the matching codex detail page."),
+                L("详情页新增坠落/飘浮/上浮状态、复杂度、售价与属性标签，并列出全部相关配方（合成此材料 / 作为原料），按图鉴顺序排列。", "The detail page shows gravity state, complexity, sell price and property tags, plus all related recipes (crafted from / used in), ordered by the codex."));
+            AddEntry(panel, "v6", "2026-12-14", false,
                 L("图鉴页改为左侧分类小侧栏，点击分类即可切换查看。", "The codex page now uses a category sidebar on the left; click a category to switch."),
                 L("中间为当前分类条目，右侧展示详情；可合成材料保留合成表入口。", "The middle list shows items of the selected category, details on the right; craftable items keep the recipe entry."));
             scroll.Content = panel;

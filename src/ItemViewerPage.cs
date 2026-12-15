@@ -173,6 +173,16 @@ namespace FactoryToolbox
             }
         }
 
+        // 从合成表图标点击跳转：按材料中文名定位并选中对应图鉴条目。
+        public void SelectByZh(string zh)
+        {
+            if (string.IsNullOrEmpty(zh)) return;
+            var entry = CodexData.Entries.FirstOrDefault(e => e.Zh == zh);
+            if (entry == null) return;
+            if (entry.CatZh != selectedCategory) SelectCategory(entry.CatZh);
+            else SelectEntry(entry);
+        }
+
         // 从主页/侧栏跳转：切换到指定分类并选中其第一个条目。
         public void SelectCategory(string catZh)
         {
@@ -320,6 +330,32 @@ namespace FactoryToolbox
                 detailPanel.Children.Add(desc);
             }
 
+            // 材料属性：重力状态、复杂度、售价与属性标签。
+            if (BlockProperties.TryGet(entry.Zh, out var info))
+            {
+                var meta = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
+                if (!string.IsNullOrEmpty(info.Gravity)) meta.Children.Add(BuildTag(info.Gravity));
+                if (!string.IsNullOrEmpty(info.Complexity)) meta.Children.Add(BuildTag("复杂度：" + info.Complexity));
+                if (info.Money > 0) meta.Children.Add(BuildTag("售价：" + info.Money + " 金币"));
+                detailPanel.Children.Add(meta);
+
+                if (info.Tags.Count > 0)
+                {
+                    var tagStack = new StackPanel { Margin = new Thickness(0, 12, 0, 0) };
+                    foreach (var tag in info.Tags)
+                    {
+                        tagStack.Children.Add(BuildPropTagCard(tag));
+                    }
+                    detailPanel.Children.Add(tagStack);
+                }
+            }
+
+            // 全部相关配方：合成此材料 / 作为原料，按图鉴顺序排列。
+            var produced = RecipeIndex.ProducedBy(entry.Zh);
+            var used = RecipeIndex.UsedIn(entry.Zh);
+            if (produced.Count > 0) detailPanel.Children.Add(BuildRecipeSection("合成此材料", produced));
+            if (used.Count > 0) detailPanel.Children.Add(BuildRecipeSection("作为原料", used));
+
             // 可合成材料提供“查看合成表”入口；机器与通用方块不提供。
             if (craftableProducts.Contains(entry.Zh))
             {
@@ -329,6 +365,59 @@ namespace FactoryToolbox
                 link.HorizontalAlignment = HorizontalAlignment.Left;
                 detailPanel.Children.Add(link);
             }
+        }
+
+        private StackPanel BuildRecipeSection(string title, List<RecipeView> recipes)
+        {
+            var section = new StackPanel { Margin = new Thickness(0, 16, 0, 0) };
+            var head = new TextBlock
+            {
+                Text = title + "（" + recipes.Count + "）",
+                FontWeight = FontWeights.SemiBold,
+                FontSize = 14,
+                Margin = new Thickness(0, 0, 0, 8)
+            };
+            head.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
+            section.Children.Add(head);
+            foreach (var recipe in recipes)
+            {
+                section.Children.Add(RecipeIndex.BuildRecipeCard(recipe));
+            }
+            return section;
+        }
+
+        private Border BuildPropTagCard(BlockPropTag tag)
+        {
+            var card = new Border
+            {
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(12),
+                Margin = new Thickness(0, 0, 0, 8)
+            };
+            card.SetResourceReference(Border.BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
+
+            var stack = new StackPanel();
+            if (!string.IsNullOrEmpty(tag.Name))
+            {
+                var name = new TextBlock { Text = tag.Name, FontWeight = FontWeights.SemiBold, FontSize = 12.5 };
+                name.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
+                stack.Children.Add(name);
+            }
+            if (!string.IsNullOrEmpty(tag.Desc))
+            {
+                var desc = new TextBlock
+                {
+                    Text = tag.Desc,
+                    FontSize = 12,
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 4, 0, 0),
+                    LineHeight = 18
+                };
+                desc.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+                stack.Children.Add(desc);
+            }
+            card.Child = stack;
+            return card;
         }
 
         private Border BuildTag(string text)
