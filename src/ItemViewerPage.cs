@@ -397,7 +397,9 @@ namespace FactoryToolbox
             {
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(12),
-                Margin = new Thickness(0, 0, 0, 8)
+                Margin = new Thickness(0, 0, 0, 8),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                MaxWidth = 360
             };
             card.SetResourceReference(Border.BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
 

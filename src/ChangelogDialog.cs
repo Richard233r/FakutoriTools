@@ -139,7 +139,9 @@ namespace FactoryToolbox
             var intro = Text(L("查看本次更新内容及之前版本的改动。", "Review this release and earlier changes."), true);
             intro.Margin = new Thickness(0, 0, 0, 16);
             panel.Children.Add(intro);
-            AddEntry(panel, "v10", "2026-12-15", true,
+            AddEntry(panel, "v11", "2026-12-15", true,
+                L("图鉴详情的属性卡片左对齐、按内容收缩，最大宽度 360px，较长说明在该宽度内自动换行。", "Codex detail property cards are left-aligned and shrink to content, capped at 360px with long descriptions wrapping."));
+            AddEntry(panel, "v10", "2026-12-15", false,
                 L("合成表左侧栏收窄为小侧边栏，只保留分组点击切换；配方卡片统一固定宽度，原料与产物间距收紧，背景不再占满整行。", "The recipe sidebar is slimmed to a small sidebar with only group switching; recipe cards use a fixed uniform width with tighter ingredient/arrow spacing and no full-width background."));
             AddEntry(panel, "v9", "2026-12-15", false,
                 L("修复图鉴分类与材料连续切换时的卡顿：图标只解码一次并缓存，重复点击不再重建列表和详情。", "Fix lag when switching codex categories and items continuously: icons are decoded once and cached, repeated clicks no longer rebuild the list and detail."));
