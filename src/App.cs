@@ -84,6 +84,11 @@ namespace FactoryToolbox
             settingsItem.TargetPageType = typeof(SettingsPage);
             navigation.SetServiceProvider(new PageProvider(homePage, recipeTablePage, itemViewerPage, savePage, settings.Page));
             homePage.NavigateRequested += type => { if (!navigation.Navigate(type, null)) throw new Exception("Home jump navigation failed to " + type.Name); };
+            homePage.OpenRecipeRequested += productZh =>
+            {
+                if (!navigation.Navigate(typeof(RecipeTablePage), null)) throw new Exception("Home recipe jump navigation failed.");
+                recipeTablePage.ShowProduct(productZh);
+            };
             itemViewerPage.OpenRecipeRequested += productZh =>
             {
                 if (!navigation.Navigate(typeof(RecipeTablePage), null)) throw new Exception("Recipe jump navigation failed.");
@@ -99,7 +104,7 @@ namespace FactoryToolbox
             bool en = language == "en-US";
             homeItem.Content = en ? "Home" : "主页";
             recipeItem.Content = en ? "Recipes" : "合成表";
-            itemViewerItem.Content = en ? "Codex" : "资料查看";
+            itemViewerItem.Content = en ? "Codex" : "图鉴";
             saveItem.Content = en ? "Saves" : "存档";
             settingsItem.Content = en ? "Settings" : "设置";
             window.Title = AppVersion.Label(en);

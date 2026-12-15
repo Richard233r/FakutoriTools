@@ -24,6 +24,7 @@ namespace FactoryToolbox
         private readonly Grid root;
         private FrameworkElement navigationViewport;
         private RecipeGroup selectedGroup;
+        private string selectedProductZh;
 
         public RecipeTablePage()
         {
@@ -47,7 +48,7 @@ namespace FactoryToolbox
             right.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             right.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-            groupTitle = new TextBlock { FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(16, 16, 16, 2) };
+            groupTitle = new TextBlock { FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(16, 40, 16, 2) };
             groupTitle.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
             groupDesc = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(16, 0, 16, 8) };
             groupDesc.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
@@ -63,10 +64,12 @@ namespace FactoryToolbox
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                 CanContentScroll = false,
                 PanningMode = PanningMode.VerticalOnly,
-                Margin = new Thickness(16, 0, 16, 16)
+                Margin = new Thickness(16, 12, 16, 16)
             };
-            recipePanel = new StackPanel();
-            scroll.Content = recipePanel;
+            recipePanel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = 760, Margin = new Thickness(0, 16, 0, 0) };
+            var recipeHost = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 760 };
+            recipeHost.Children.Add(recipePanel);
+            scroll.Content = recipeHost;
             Grid.SetRow(scroll, 1);
 
             right.Children.Add(headerPanel);
@@ -150,9 +153,10 @@ namespace FactoryToolbox
             }
         }
 
-        private void SelectGroup(RecipeGroup group, Button button, string filterProduct = null)
+        private void SelectGroup(RecipeGroup group, Button button, string highlightProduct = null)
         {
             selectedGroup = group;
+            selectedProductZh = highlightProduct;
             foreach (var child in groupPanel.Children)
             {
                 var b = (Button)child;
@@ -162,19 +166,21 @@ namespace FactoryToolbox
             groupTitle.Text = group.Title;
             groupDesc.Text = group.Desc;
             recipePanel.Children.Clear();
-            IEnumerable<RecipeView> recipes = group.Items;
-            if (!string.IsNullOrEmpty(filterProduct))
-            {
-                recipes = recipes.Where(r => r.ProductZh == filterProduct);
-            }
-            foreach (var recipe in recipes)
+            foreach (var recipe in group.Items)
             {
                 recipePanel.Children.Add(BuildCard(recipe));
             }
-            scroll.ScrollToTop();
+            if (!string.IsNullOrEmpty(highlightProduct))
+            {
+                ScrollToCard(highlightProduct);
+            }
+            else
+            {
+                scroll.ScrollToTop();
+            }
         }
 
-        // 从资料查看页跳转：定位到产出指定材料的配方所在分组，并只显示该材料的配方。
+        // 从主页/图鉴跳转：定位到产出指定材料的分组，展示全部配方，并高亮滚动到对应材料。
         public void ShowProduct(string productZh)
         {
             if (string.IsNullOrEmpty(productZh)) return;
@@ -184,6 +190,19 @@ namespace FactoryToolbox
                 if (group.Items.Any(r => r.ProductZh == productZh))
                 {
                     SelectGroup(group, (Button)groupPanel.Children[i], productZh);
+                    return;
+                }
+            }
+        }
+
+        private void ScrollToCard(string productZh)
+        {
+            foreach (var child in recipePanel.Children)
+            {
+                var card = child as Border;
+                if (card != null && (string)card.Tag == productZh)
+                {
+                    card.BringIntoView();
                     return;
                 }
             }
@@ -205,9 +224,20 @@ namespace FactoryToolbox
             {
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(12),
-                Margin = new Thickness(0, 0, 0, 10)
+                Margin = new Thickness(0, 0, 0, 10),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                Tag = recipe.ProductZh
             };
-            card.SetResourceReference(Border.BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
+            if (recipe.ProductZh == selectedProductZh)
+            {
+                card.SetResourceReference(Border.BackgroundProperty, "SolidBackgroundFillColorTertiaryBrush");
+                card.SetResourceReference(Border.BorderBrushProperty, "SystemAccentColorBrush");
+                card.BorderThickness = new Thickness(1.5);
+            }
+            else
+            {
+                card.SetResourceReference(Border.BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
+            }
 
             var stack = new StackPanel();
 
@@ -306,6 +336,10 @@ namespace FactoryToolbox
                     tile.Children.Add(BuildPlaceholder(40));
                 }
             }
+            else if (ing.Kind == "color")
+            {
+                tile.Children.Add(BuildColorSwatch(40, ing.Label));
+            }
             else
             {
                 tile.Children.Add(BuildPlaceholder(40, ing.Label));
@@ -347,6 +381,44 @@ namespace FactoryToolbox
             name.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
             tile.Children.Add(name);
             return tile;
+        }
+
+        private static readonly Dictionary<string, Color> ColorSwatches = new Dictionary<string, Color>
+        {
+            { "黑色", Color.FromRgb(0x26, 0x26, 0x26) },
+            { "白色", Color.FromRgb(0xf2, 0xf2, 0xf2) },
+            { "蓝色", Color.FromRgb(0x3f, 0x8f, 0xdd) },
+            { "棕色", Color.FromRgb(0x8b, 0x5a, 0x2b) },
+            { "绿色", Color.FromRgb(0x4c, 0xaf, 0x50) },
+            { "灰色", Color.FromRgb(0x9e, 0x9e, 0x9e) },
+            { "橙色", Color.FromRgb(0xff, 0x98, 0x00) },
+            { "粉色", Color.FromRgb(0xff, 0x9e, 0xb5) },
+            { "紫色", Color.FromRgb(0x9c, 0x6a, 0xde) },
+            { "红色", Color.FromRgb(0xe0, 0x53, 0x53) },
+            { "黄色", Color.FromRgb(0xff, 0xd2, 0x3f) }
+        };
+
+        private Border BuildColorSwatch(int size, string label)
+        {
+            var box = new Border
+            {
+                Width = size,
+                Height = size,
+                CornerRadius = new CornerRadius(6),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 0, 0, 4),
+                BorderThickness = new Thickness(1),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255))
+            };
+            if (label != null && ColorSwatches.TryGetValue(label, out var swatch))
+            {
+                box.Background = new SolidColorBrush(swatch);
+            }
+            else
+            {
+                box.SetResourceReference(Border.BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
+            }
+            return box;
         }
 
         private Border BuildPlaceholder(int size, string label = null)

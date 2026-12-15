@@ -186,13 +186,8 @@ namespace FactoryToolbox
             emptyHint.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
             stack.Children.Add(emptyHint);
 
-            var retry = new Button
-            {
-                Content = "重新检测",
-                Appearance = ControlAppearance.Primary,
-                HorizontalAlignment = HorizontalAlignment.Center
-            };
-            retry.Click += delegate { prompted = false; Refresh(); };
+            var retry = UiButtonHelper.Primary("重新检测", () => { prompted = false; Refresh(); });
+            retry.HorizontalAlignment = HorizontalAlignment.Center;
             stack.Children.Add(retry);
 
             box.Child = stack;
@@ -397,24 +392,10 @@ namespace FactoryToolbox
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(12, 0, 0, 0)
             };
-            var openBtn = new Button
-            {
-                Content = "打开目录",
-                Appearance = ControlAppearance.Transparent,
-                Padding = new Thickness(8, 4, 8, 4),
-                FontSize = 12
-            };
-            openBtn.Click += delegate { OpenContainingFolder(entry); };
+            var openBtn = UiButtonHelper.Default("打开目录", () => OpenContainingFolder(entry));
             actions.Children.Add(openBtn);
 
-            var deleteBtn = new Button
-            {
-                Content = "删除",
-                Appearance = ControlAppearance.Transparent,
-                Padding = new Thickness(8, 4, 8, 4),
-                FontSize = 12
-            };
-            deleteBtn.Click += delegate { DeleteEntry(entry); };
+            var deleteBtn = UiButtonHelper.Default("删除", () => DeleteEntry(entry));
             actions.Children.Add(deleteBtn);
             Grid.SetColumn(actions, 2);
 

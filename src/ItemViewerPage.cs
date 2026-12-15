@@ -13,19 +13,17 @@ using Image = System.Windows.Controls.Image;
 
 namespace FactoryToolbox
 {
-    // 资料查看页：左侧分类侧栏（标题在列表上方），右侧按分类展示材料卡片；
-    // 可合成的材料卡片可跳转合成表查看对应配方。
+    // 图鉴页：左侧为全部元素/机器列表（按游戏内分类分组），右侧展示所选项的详情。
+    // 可合成的材料在详情区提供“查看合成表”入口，跳转合成表并定位对应配方。
     public sealed class ItemViewerPage : Page
     {
-        private readonly StackPanel railPanel;
-        private readonly WrapPanel itemPanel;
-        private readonly TextBlock railHeader;
-        private readonly TextBlock contentTitle;
-        private readonly TextBlock contentCount;
+        private readonly StackPanel listPanel;
+        private readonly StackPanel detailPanel;
         private readonly ScrollViewer scroll;
         private readonly Grid root;
         private FrameworkElement navigationViewport;
-        private string selectedCat;
+        private CodexEntry selected;
+        private readonly Dictionary<string, Button> rowButtons = new Dictionary<string, Button>();
         private readonly HashSet<string> craftableProducts;
 
         // 跳转到合成表并定位到对应材料的配方。
@@ -34,10 +32,10 @@ namespace FactoryToolbox
         public ItemViewerPage()
         {
             root = new Grid();
-            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(180) });
+            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });
             root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            // 左侧分类侧栏：标题位于分类列表上方。
+            // 左侧全部列表：分类标题 + 条目行。
             var leftScroll = new ScrollViewer
             {
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -45,45 +43,26 @@ namespace FactoryToolbox
                 PanningMode = PanningMode.VerticalOnly,
                 Margin = new Thickness(12, 16, 6, 16)
             };
-            railPanel = new StackPanel();
-            railHeader = new TextBlock { Text = "材料分类", FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 0, 4, 12) };
-            railHeader.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
-            railPanel.Children.Add(railHeader);
-            leftScroll.Content = railPanel;
+            listPanel = new StackPanel();
+            leftScroll.Content = listPanel;
             Grid.SetColumn(leftScroll, 0);
             root.Children.Add(leftScroll);
 
-            // 右侧内容区：分类标题 + 材料卡片。
-            var right = new Grid();
-            right.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            right.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-
-            contentTitle = new TextBlock { FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(16, 16, 16, 2) };
-            contentTitle.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
-            contentCount = new TextBlock { FontSize = 12, Margin = new Thickness(16, 0, 16, 8) };
-            contentCount.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
-            var headerPanel = new StackPanel();
-            headerPanel.Children.Add(contentTitle);
-            headerPanel.Children.Add(contentCount);
-            Grid.SetRow(headerPanel, 0);
-
-            scroll = new ScrollViewer
+            // 右侧详情区。
+            var rightScroll = new ScrollViewer
             {
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                 CanContentScroll = false,
                 PanningMode = PanningMode.VerticalOnly,
-                Margin = new Thickness(16, 0, 16, 16)
+                Margin = new Thickness(16, 16, 16, 16)
             };
-            itemPanel = new WrapPanel();
-            scroll.Content = itemPanel;
-            Grid.SetRow(scroll, 1);
+            detailPanel = new StackPanel { Margin = new Thickness(4, 4, 4, 4) };
+            rightScroll.Content = detailPanel;
+            Grid.SetColumn(rightScroll, 1);
+            root.Children.Add(rightScroll);
 
-            right.Children.Add(headerPanel);
-            right.Children.Add(scroll);
-            Grid.SetColumn(right, 1);
-            root.Children.Add(right);
-
+            scroll = rightScroll;
             Content = root;
 
             // 可合成产物集合：材料名与配方产物名一致时才展示“查看合成表”。
@@ -102,25 +81,12 @@ namespace FactoryToolbox
                 if (ScrollByWheel(e.Delta)) e.Handled = true;
             };
 
-            BuildRail();
-            var firstCat = Categories.FirstOrDefault();
-            if (firstCat != null) SelectCategory(firstCat);
+            BuildList();
+            var first = CodexData.Entries.FirstOrDefault();
+            if (first != null) SelectEntry(first);
         }
 
         public ScrollViewer Scroll { get { return scroll; } }
-
-        private List<string> Categories
-        {
-            get
-            {
-                var cats = new List<string>();
-                foreach (var entry in CodexData.Entries)
-                {
-                    if (!cats.Contains(entry.CatZh)) cats.Add(entry.CatZh);
-                }
-                return cats;
-            }
-        }
 
         private void ApplyViewportHeight()
         {
@@ -140,137 +106,182 @@ namespace FactoryToolbox
             }
         }
 
-        private void BuildRail()
+        private void BuildList()
         {
-            var buttons = new List<Button>();
-            foreach (var cat in Categories)
-            {
-                var count = CodexData.Entries.Count(e => e.CatZh == cat);
-                var title = new TextBlock { Text = cat, FontSize = 13, TextWrapping = TextWrapping.Wrap };
-                title.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
-                var countText = new TextBlock { Text = count + " 项", FontSize = 11 };
-                countText.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
-                var stack = new StackPanel();
-                stack.Children.Add(title);
-                stack.Children.Add(countText);
+            listPanel.Children.Clear();
+            rowButtons.Clear();
 
-                var btn = new Button
+            string currentCat = null;
+            foreach (var entry in CodexData.Entries)
+            {
+                if (entry.CatZh != currentCat)
                 {
-                    Content = stack,
-                    Appearance = ControlAppearance.Transparent,
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    Padding = new Thickness(12, 10, 12, 10),
-                    Margin = new Thickness(0, 0, 0, 6),
-                    HorizontalContentAlignment = HorizontalAlignment.Left,
-                    Tag = cat
-                };
-                btn.Click += delegate { SelectCategory(cat, btn); };
-                buttons.Add(btn);
-                railPanel.Children.Add(btn);
+                    currentCat = entry.CatZh;
+                    var header = new TextBlock
+                    {
+                        Text = currentCat,
+                        FontSize = 12,
+                        FontWeight = FontWeights.SemiBold,
+                        Margin = new Thickness(8, 10, 8, 6),
+                        TextWrapping = TextWrapping.Wrap
+                    };
+                    header.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
+                    listPanel.Children.Add(header);
+                }
+
+                var row = BuildRow(entry);
+                rowButtons[entry.Key] = row;
+                listPanel.Children.Add(row);
             }
         }
 
-        public void SelectCategory(string catZh) { SelectCategory(catZh, null); }
-
-        private void SelectCategory(string catZh, Button button = null)
+        private Button BuildRow(CodexEntry entry)
         {
-            selectedCat = catZh;
-            foreach (var child in railPanel.Children.OfType<Button>())
-            {
-                child.SetResourceReference(BackgroundProperty, "Transparent");
-            }
-            if (button != null)
-            {
-                button.SetResourceReference(BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
-            }
-
-            var entries = CodexData.Entries.Where(e => e.CatZh == catZh).ToList();
-            contentTitle.Text = catZh;
-            contentCount.Text = "共 " + entries.Count + " 种" + (entries.All(e => e.IsMachine) ? "机器" : "元素与机器");
-
-            itemPanel.Children.Clear();
-            foreach (var entry in entries)
-            {
-                itemPanel.Children.Add(BuildCard(entry));
-            }
-            scroll.ScrollToTop();
-        }
-
-        private Border BuildCard(CodexEntry entry)
-        {
-            var card = new Border
-            {
-                Width = 320,
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(12),
-                Margin = new Thickness(0, 0, 14, 14)
-            };
-            card.SetResourceReference(Border.BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
-
-            var stack = new StackPanel();
-
-            var top = new Grid();
-            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
             var icon = LoadIcon(entry.Icon);
             FrameworkElement iconBox = icon != null
-                ? new Image { Width = 48, Height = 48, Source = icon, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center }
-                : BuildPlaceholder(48);
-            Grid.SetColumn(iconBox, 0);
+                ? new Image { Width = 32, Height = 32, Source = icon, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center }
+                : BuildPlaceholder(32);
 
-            var right = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            var name = new TextBlock { Text = entry.Zh, FontWeight = FontWeights.SemiBold, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis };
-            name.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
-            right.Children.Add(name);
-
-            var typeTag = new TextBlock
+            var name = new TextBlock
             {
-                Text = entry.IsMachine ? "机器" : "元素",
-                FontSize = 11,
-                Margin = new Thickness(0, 4, 0, 0)
+                Text = entry.Zh,
+                FontSize = 13,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis
             };
-            typeTag.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
-            right.Children.Add(typeTag);
+            name.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
 
-            Grid.SetColumn(right, 1);
-            top.Children.Add(iconBox);
-            top.Children.Add(right);
-            stack.Children.Add(top);
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            row.Children.Add(iconBox);
+            row.Children.Add(name);
 
+            var btn = new Button
+            {
+                Content = row,
+                Appearance = ControlAppearance.Transparent,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                Padding = new Thickness(10, 9, 10, 9),
+                Margin = new Thickness(0, 0, 0, 4),
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Tag = entry
+            };
+            var captured = entry;
+            btn.Click += delegate { SelectEntry(captured); };
+            return btn;
+        }
+
+        public void SelectCategory(string catZh)
+        {
+            var entry = CodexData.Entries.FirstOrDefault(e => e.CatZh == catZh);
+            if (entry != null) SelectEntry(entry);
+        }
+
+        private void SelectEntry(CodexEntry entry)
+        {
+            selected = entry;
+            foreach (var kv in rowButtons)
+            {
+                kv.Value.SetResourceReference(BackgroundProperty, "Transparent");
+            }
+            if (rowButtons.TryGetValue(entry.Key, out var btn))
+            {
+                btn.SetResourceReference(BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
+            }
+            RenderDetail(entry);
+        }
+
+        private void RenderDetail(CodexEntry entry)
+        {
+            detailPanel.Children.Clear();
+
+            // 头部：大图标 + 中文名 + 英文名 + 分类/类型标签。
+            var header = new Grid();
+            header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            var icon = LoadIcon(entry.Icon);
+            FrameworkElement hero = icon != null
+                ? new Image { Width = 72, Height = 72, Source = icon, Margin = new Thickness(0, 0, 18, 0), VerticalAlignment = VerticalAlignment.Center }
+                : BuildPlaceholder(72);
+            Grid.SetColumn(hero, 0);
+
+            var rightStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+
+            var name = new TextBlock
+            {
+                Text = entry.Zh,
+                FontWeight = FontWeights.SemiBold,
+                FontSize = 20,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            name.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
+            rightStack.Children.Add(name);
+
+            if (!string.IsNullOrEmpty(entry.En))
+            {
+                var en = new TextBlock
+                {
+                    Text = entry.En,
+                    FontSize = 12,
+                    Margin = new Thickness(0, 2, 0, 0),
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                };
+                en.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
+                rightStack.Children.Add(en);
+            }
+
+            var tagTexts = new List<string> { entry.IsMachine ? "机器" : "元素", entry.CatZh };
+            var tags = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+            foreach (var tagText in tagTexts.Distinct())
+            {
+                tags.Children.Add(BuildTag(tagText));
+            }
+            rightStack.Children.Add(tags);
+
+            Grid.SetColumn(rightStack, 1);
+            header.Children.Add(hero);
+            header.Children.Add(rightStack);
+            detailPanel.Children.Add(header);
+
+            // 描述正文。
             if (!string.IsNullOrEmpty(entry.Desc))
             {
                 var desc = new TextBlock
                 {
                     Text = entry.Desc,
-                    FontSize = 12,
+                    FontSize = 13,
                     TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, 8, 0, 0)
+                    Margin = new Thickness(0, 16, 0, 0),
+                    LineHeight = 20
                 };
                 desc.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
-                stack.Children.Add(desc);
+                detailPanel.Children.Add(desc);
             }
 
-            // 可合成的材料提供“查看合成表”入口；机器与通用方块不提供。
+            // 可合成材料提供“查看合成表”入口；机器与通用方块不提供。
             if (craftableProducts.Contains(entry.Zh))
             {
-                var link = new Button
-                {
-                    Content = "查看合成表",
-                    Appearance = ControlAppearance.Transparent,
-                    Padding = new Thickness(0, 8, 0, 0),
-                    Margin = new Thickness(0, 8, 0, 0),
-                    HorizontalAlignment = HorizontalAlignment.Left,
-                    HorizontalContentAlignment = HorizontalAlignment.Left,
-                    FontSize = 12
-                };
                 var captured = entry;
-                link.Click += delegate { OpenRecipeRequested?.Invoke(captured.Zh); };
-                stack.Children.Add(link);
+                var link = UiButtonHelper.Primary("查看合成表", () => OpenRecipeRequested?.Invoke(captured.Zh));
+                link.Margin = new Thickness(0, 12, 0, 0);
+                link.HorizontalAlignment = HorizontalAlignment.Left;
+                detailPanel.Children.Add(link);
             }
+        }
 
-            card.Child = stack;
-            return card;
+        private Border BuildTag(string text)
+        {
+            var tag = new Border
+            {
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(10, 4, 10, 4),
+                Margin = new Thickness(0, 0, 8, 0)
+            };
+            tag.SetResourceReference(Border.BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush");
+            var label = new TextBlock { Text = text, FontSize = 11.5 };
+            label.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+            tag.Child = label;
+            return tag;
         }
 
         private Border BuildPlaceholder(int size)

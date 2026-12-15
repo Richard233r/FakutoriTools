@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using Wpf.Ui.Controls;
 using TextBox = Wpf.Ui.Controls.TextBox;
@@ -16,11 +17,14 @@ namespace FactoryToolbox
     public sealed class HomePage : Page
     {
         private readonly TextBox searchBox;
-        private readonly StackPanel resultPanel;
+        private readonly WrapPanel resultPanel;
         private readonly WrapPanel sectionPanel;
         private readonly TextBlock resultCount;
+        private readonly ScrollViewer homeScroll;
+        private FrameworkElement navigationViewport;
 
         public event Action<Type> NavigateRequested;
+        public event Action<string> OpenRecipeRequested;
 
         private sealed class Section
         {
@@ -39,7 +43,7 @@ namespace FactoryToolbox
         private static readonly List<Section> Sections = new List<Section>
         {
             new Section { Title = "合成表", Subtitle = "177 条配方", Icon = SymbolRegular.Table24, Target = typeof(RecipeTablePage) },
-            new Section { Title = "资料查看", Subtitle = "元素与机器详情", Icon = SymbolRegular.Cube24, Target = typeof(ItemViewerPage) },
+            new Section { Title = "图鉴", Subtitle = "元素与机器详情", Icon = SymbolRegular.Cube24, Target = typeof(ItemViewerPage) },
             new Section { Title = "存档", Subtitle = "游戏存档管理", Icon = SymbolRegular.Save24, Target = typeof(SavePage) },
         };
 
@@ -55,12 +59,17 @@ namespace FactoryToolbox
                 }
             }
 
-            var scroll = new ScrollViewer
+            homeScroll = new ScrollViewer
             {
                 VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                 PanningMode = PanningMode.VerticalOnly,
-                VerticalAlignment = VerticalAlignment.Stretch
+                VerticalAlignment = VerticalAlignment.Stretch,
+                CanContentScroll = false
+            };
+            homeScroll.PreviewMouseWheel += delegate (object sender, MouseWheelEventArgs e)
+            {
+                if (ScrollByWheel(e.Delta)) e.Handled = true;
             };
             var panel = new StackPanel { Margin = (Thickness)Application.Current.FindResource("PagePadding") };
 
@@ -88,7 +97,7 @@ namespace FactoryToolbox
 
             resultCount = new TextBlock { Margin = new Thickness(0, 0, 0, 10) };
             resultCount.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
-            resultPanel = new StackPanel();
+            resultPanel = new WrapPanel { Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
             sectionPanel = new WrapPanel { Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
 
             panel.Children.Add(title);
@@ -96,10 +105,28 @@ namespace FactoryToolbox
             panel.Children.Add(resultCount);
             panel.Children.Add(resultPanel);
             panel.Children.Add(sectionPanel);
-            scroll.Content = panel;
-            Content = scroll;
+            homeScroll.Content = panel;
+            Content = homeScroll;
 
+            Loaded += delegate { ApplyViewportHeight(); };
             Refresh();
+        }
+
+        private void ApplyViewportHeight()
+        {
+            if (navigationViewport == null)
+            {
+                navigationViewport = (FrameworkElement)Window.GetWindow(this)?.FindName("RootNavigation");
+                if (navigationViewport != null)
+                {
+                    navigationViewport.SizeChanged += delegate { ApplyViewportHeight(); };
+                }
+            }
+            if (navigationViewport != null && navigationViewport.ActualHeight > 1)
+            {
+                var viewportHeight = navigationViewport.ActualHeight;
+                homeScroll.MaxHeight = viewportHeight;
+            }
         }
 
         private void Refresh()
@@ -114,7 +141,12 @@ namespace FactoryToolbox
 
             var matchedElements = string.IsNullOrEmpty(query)
                 ? new List<Element>()
-                : elements.Where(e => ElementMatches(e, query)).ToList();
+                : elements
+                    .Select(e => new { Element = e, Tier = MatchTier(e, query) })
+                    .Where(x => x.Tier >= 0)
+                    .OrderBy(x => x.Tier)
+                    .Select(x => x.Element)
+                    .ToList();
 
             if (matchedSections.Count > 0)
             {
@@ -150,17 +182,18 @@ namespace FactoryToolbox
             }
         }
 
-        private static bool ElementMatches(Element element, string query)
+        // 匹配层级：0 产物名直接命中 > 1 分组名命中 > 2 原料名命中；未命中返回 -1。
+        private static int MatchTier(Element element, string query)
         {
             var r = element.Recipe;
-            if (r.ProductZh != null && r.ProductZh.Contains(query)) return true;
-            if (element.Group.Title.Contains(query)) return true;
+            if (r.ProductZh != null && r.ProductZh.Contains(query)) return 0;
+            if (element.Group.Title.Contains(query)) return 1;
             foreach (var ing in r.Ingredients)
             {
                 var name = ing.Kind == "block" ? ing.Zh : ing.Label;
-                if (name != null && name.Contains(query)) return true;
+                if (name != null && name.Contains(query)) return 2;
             }
-            return false;
+            return -1;
         }
 
         // 分类入口卡片：图标 + 标题在头部，副标题/条数在内容区，点击跳转到对应页面。
@@ -218,9 +251,10 @@ namespace FactoryToolbox
             body.Children.Add(meta);
             body.Children.Add(groupTag);
 
-            var card = new CardControl { Margin = new Thickness(0, 0, 0, 10), Header = headRow, Content = body };
+            var card = new CardControl { Width = 320, Margin = new Thickness(0, 0, 14, 14), Header = headRow, Content = body };
             card.Cursor = System.Windows.Input.Cursors.Hand;
-            card.Click += delegate { NavigateRequested?.Invoke(typeof(RecipeTablePage)); };
+            var captured = r.ProductZh;
+            card.Click += delegate { OpenRecipeRequested?.Invoke(captured); };
             return card;
         }
 
@@ -240,6 +274,16 @@ namespace FactoryToolbox
                 if (stream == null) return null;
                 return BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             }
+        }
+
+        // 与合成表/图鉴页共用同一套滚轮滚动逻辑。
+        internal bool ScrollByWheel(int delta)
+        {
+            if (homeScroll.ScrollableHeight <= 0) return false;
+            double targetOffset = Math.Max(0, Math.Min(homeScroll.ScrollableHeight, homeScroll.VerticalOffset - delta));
+            if (Math.Abs(targetOffset - homeScroll.VerticalOffset) <= 0.1) return false;
+            homeScroll.ScrollToVerticalOffset(targetOffset);
+            return true;
         }
 
         public void RenderLanguage()

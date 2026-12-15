@@ -25,7 +25,7 @@
                 <ui:NavigationViewItem x:Name="RecipeItem" Content="合成表" NavigationCacheMode="Enabled">
                     <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Table24" /></ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem x:Name="ItemViewerItem" Content="资料查看" NavigationCacheMode="Enabled">
+                <ui:NavigationViewItem x:Name="ItemViewerItem" Content="图鉴" NavigationCacheMode="Enabled">
                     <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Cube24" /></ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem x:Name="SaveItem" Content="存档" NavigationCacheMode="Enabled">

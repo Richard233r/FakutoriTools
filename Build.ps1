@@ -52,7 +52,7 @@ foreach ($library in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'lib') -
 }
 foreach ($file in @('MainWindow.xaml','Resources.xaml')) { $compilerArgs += '/resource:' + (Join-Path $sourceDir $file) + ',App.' + $file }
 foreach ($page in Get-ChildItem -LiteralPath (Join-Path $sourceDir 'Pages') -Filter '*.xaml') { $compilerArgs += '/resource:' + $page.FullName + ',App.Pages.' + $page.Name }
-foreach ($file in @('Bootstrap.cs','App.cs','Version.g.cs','SettingsController.cs','SettingsRendering.cs','HomePage.cs','RecipeData.cs','CodexData.cs','RecipeTablePage.cs','ItemViewerPage.cs','SavePage.cs','ChangelogDialog.cs','AnimatedNavigationSelectionIndicatorBehavior.cs','NotificationCenter.cs','NotificationController.cs')) { $compilerArgs += Join-Path $sourceDir $file }
+foreach ($file in @('Bootstrap.cs','App.cs','Version.g.cs','SettingsController.cs','SettingsRendering.cs','HomePage.cs','RecipeData.cs','CodexData.cs','RecipeTablePage.cs','ItemViewerPage.cs','SavePage.cs','ChangelogDialog.cs','AnimatedNavigationSelectionIndicatorBehavior.cs','NotificationCenter.cs','NotificationController.cs','UiButtonHelper.cs')) { $compilerArgs += Join-Path $sourceDir $file }
 if ($PrepareResourcesOnly) { return }
 # 资源数量较多，直接命令行会超出 Windows 命令行长度限制，改用编译器响应文件传入全部参数。
 $rsp = Join-Path $projectRoot 'work\csc.rsp'
