@@ -1,6 +1,6 @@
-# FakutoriTools（万物工厂工具箱）
+# 万物工厂工具箱
 
-万物工厂（Fakutori）桌面工具箱，WPF + .NET Framework 4.8，离线可运行。
+万物工厂桌面工具箱，WPF + .NET Framework 4.8，离线可运行。
 
 - `main` 分支：各版本成品 exe，位于 `releases/vN/` 目录。
 - `source` 分支：对应版本的完整源代码。
