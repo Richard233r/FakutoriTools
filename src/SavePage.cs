@@ -196,7 +196,13 @@ namespace FactoryToolbox
 
         private Border BuildContentState()
         {
-            var panel = new StackPanel { Margin = new Thickness(16, 16, 16, 16) };
+            // 用 Grid 行布局：标题/拖拽区/状态条占 Auto，列表区占剩余星号高度，
+            // ScrollViewer 才能拿到有限高度并出现滚动条；放在 StackPanel 里会得到无限高度而无法滚动。
+            var panel = new Grid { Margin = new Thickness(16, 16, 16, 16) };
+            panel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            panel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            panel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            panel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
             var header = new StackPanel();
             var title = new TextBlock { Text = "存档管理", FontSize = 18, FontWeight = FontWeights.SemiBold };
@@ -205,14 +211,17 @@ namespace FactoryToolbox
             headerCount = new TextBlock { FontSize = 12, Margin = new Thickness(0, 2, 0, 12) };
             headerCount.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
             header.Children.Add(headerCount);
+            Grid.SetRow(header, 0);
             panel.Children.Add(header);
 
             // Element UI 风格拖拽上传区。
             dropZone = BuildDropZone();
+            Grid.SetRow(dropZone, 1);
             panel.Children.Add(dropZone);
 
             statusText = new TextBlock { FontSize = 12, Margin = new Thickness(4, 10, 4, 10), TextWrapping = TextWrapping.Wrap };
             statusText.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+            Grid.SetRow(statusText, 2);
             panel.Children.Add(statusText);
 
             scroll = new ScrollViewer
@@ -224,6 +233,7 @@ namespace FactoryToolbox
             };
             listPanel = new StackPanel();
             scroll.Content = listPanel;
+            Grid.SetRow(scroll, 3);
             panel.Children.Add(scroll);
 
             var box = new Border { Child = panel };
