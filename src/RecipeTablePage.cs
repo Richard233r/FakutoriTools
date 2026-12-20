@@ -178,6 +178,13 @@ namespace FactoryToolbox
             }
         }
 
+        // 是否存在产出指定材料的配方（图鉴跳转前先判断，避免无可定位配方时仍切页）。
+        public bool HasProduct(string productZh)
+        {
+            if (string.IsNullOrEmpty(productZh)) return false;
+            return RecipeData.Groups.Any(g => g.Items.Any(r => r.ProductZh == productZh));
+        }
+
         // 从主页/图鉴跳转：定位到产出指定材料的分组，展示全部配方，并高亮滚动到对应材料。
         public void ShowProduct(string productZh)
         {

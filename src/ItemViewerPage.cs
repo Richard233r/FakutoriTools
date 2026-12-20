@@ -318,7 +318,9 @@ namespace FactoryToolbox
             Grid.SetColumn(rightStack, 1);
             header.Children.Add(hero);
             header.Children.Add(rightStack);
-            detailPanel.Children.Add(header);
+            // 详情头部图标与名称整体可点击：跳转合成表并定位到合成出该材料的配方。
+            var headerButton = MakeRecipeButton(header, entry.Zh, HorizontalAlignment.Left);
+            detailPanel.Children.Add(headerButton);
 
             // 描述正文。
             if (!string.IsNullOrEmpty(entry.Desc))
@@ -447,6 +449,24 @@ namespace FactoryToolbox
             label.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
             tag.Child = label;
             return tag;
+        }
+
+        // 透明外观的可点击材料按钮，点击抛出材料中文名跳转合成表；不改变原有图标排版。
+        private Button MakeRecipeButton(FrameworkElement content, string zh, HorizontalAlignment alignment)
+        {
+            var button = new Button
+            {
+                Content = content,
+                Appearance = ControlAppearance.Transparent,
+                Padding = new Thickness(0),
+                Background = System.Windows.Media.Brushes.Transparent,
+                HorizontalAlignment = alignment,
+                VerticalAlignment = VerticalAlignment.Center,
+                Cursor = System.Windows.Input.Cursors.Hand
+            };
+            var captured = zh;
+            button.Click += delegate { OpenRecipeRequested?.Invoke(captured); };
+            return button;
         }
 
         private Border BuildPlaceholder(int size)

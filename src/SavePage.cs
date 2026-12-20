@@ -37,8 +37,8 @@ namespace FactoryToolbox
         private StackPanel listPanel;
         private Grid dropZone;
         private TextBlock statusText;
-        private Border emptyState;
-        private Border contentState;
+        private FrameworkElement emptyState;
+        private FrameworkElement contentState;
         private TextBlock headerCount;
         private TextBlock emptyHint;
         private FrameworkElement navigationViewport;
@@ -150,7 +150,7 @@ namespace FactoryToolbox
             scroll.ScrollToTop();
         }
 
-        private Border BuildEmptyState()
+        private FrameworkElement BuildEmptyState()
         {
             var box = new Border
             {
@@ -191,10 +191,22 @@ namespace FactoryToolbox
             stack.Children.Add(retry);
 
             box.Child = stack;
-            return box;
+            return Center80(box);
         }
 
-        private Border BuildContentState()
+        // 内容占可用宽度 80% 并居中：左右两列各占 10% 作为内缩边距（对齐存档管理器样式）。
+        private static Grid Center80(Border inner)
+        {
+            var outer = new Grid();
+            outer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10, GridUnitType.Star) });
+            outer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(80, GridUnitType.Star) });
+            outer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10, GridUnitType.Star) });
+            Grid.SetColumn(inner, 1);
+            outer.Children.Add(inner);
+            return outer;
+        }
+
+        private FrameworkElement BuildContentState()
         {
             // 用 Grid 行布局：标题/拖拽区/状态条占 Auto，列表区占剩余星号高度，
             // ScrollViewer 才能拿到有限高度并出现滚动条；放在 StackPanel 里会得到无限高度而无法滚动。
@@ -237,7 +249,7 @@ namespace FactoryToolbox
             panel.Children.Add(scroll);
 
             var box = new Border { Child = panel };
-            return box;
+            return Center80(box);
         }
 
         private Grid BuildDropZone()
@@ -399,10 +411,12 @@ namespace FactoryToolbox
             var actions = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(12, 0, 0, 0)
             };
             var openBtn = UiButtonHelper.Default("打开目录", () => OpenContainingFolder(entry));
+            openBtn.Margin = new Thickness(0, 0, 12, 0);
             actions.Children.Add(openBtn);
 
             var deleteBtn = UiButtonHelper.Default("删除", () => DeleteEntry(entry));

@@ -139,7 +139,10 @@ namespace FactoryToolbox
             var intro = Text(L("查看本次更新内容及之前版本的改动。", "Review this release and earlier changes."), true);
             intro.Margin = new Thickness(0, 0, 0, 16);
             panel.Children.Add(intro);
-            AddEntry(panel, "v13", "2026-12-18", true,
+            AddEntry(panel, "v14", "2026-12-20", true,
+                L("存档页样式对齐存档管理器：内容占宽 80% 居中、左右各 10% 内缩；条目卡片操作按钮右对齐，「打开目录」与「删除」拉开间距；保留列表星号行限高，条目超出可视高度可正常滚动。", "Align the save page styling with the save manager: content is 80% width and centered with 10% side margins; action buttons are right-aligned with spacing between Open Folder and Delete; the list keeps its star-row height limit and scrolls once entries exceed the visible height."),
+                L("图鉴详情头部的图标与名称可点击，跳转合成表并定位到合成出该材料的配方；不存在合成配方的材料不会空切页面。", "The icon and name in the codex detail header are clickable, jumping to the recipe table and locating the recipe that produces that material; materials with no crafting recipe do not trigger an empty navigation."));
+            AddEntry(panel, "v13", "2026-12-18", false,
                 L("修复存档页滚动条缺失：列表区改为 Grid 星号行布局，存档条目超出可视高度后可正常上下滚动查看，后续存档不再被裁剪。", "Fix the missing scrollbar on the save page: the list area now uses a Grid star-row layout, so entries scroll vertically once they exceed the visible height and are no longer clipped."));
             AddEntry(panel, "v12", "2026-12-15", false,
                 L("图鉴详情的属性卡片保持同一列宽（以最长文字卡片为准），整组左对齐不占满整列，说明文字单行完整展示、不截断。", "Codex detail property cards share one column width (based on the widest card), left-aligned without filling the column, with descriptions kept on one line and untruncated."),

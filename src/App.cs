@@ -91,6 +91,8 @@ namespace FactoryToolbox
             };
             itemViewerPage.OpenRecipeRequested += productZh =>
             {
+                // 仅当合成表存在合成出该材料的配方时才跳转，否则留在图鉴详情。
+                if (!recipeTablePage.HasProduct(productZh)) return;
                 if (!navigation.Navigate(typeof(RecipeTablePage), null)) throw new Exception("Recipe jump navigation failed.");
                 recipeTablePage.ShowProduct(productZh);
             };
