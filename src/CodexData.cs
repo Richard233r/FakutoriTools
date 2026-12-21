@@ -146,7 +146,52 @@ namespace FactoryToolbox
                 Key = "infinityGem", Zh = "无限宝石", En = "Infinity gem", IsMachine = false, Cat = "gem", CatZh = "宝石", Icon = "infinityGem.png", Desc = "只有集齐熵、运气、魔法和时间四颗无限原石，才能创造出这颗宝石。它按理可以让持有者掌控“无限”这一概念的力量。然而，无限之所以为无限，恰恰在于它永远无法真正获得。",
             },
             new CodexEntry {
-                Key = "magicite", Zh = "魔石", En = "Magicite", IsMachine = false, Cat = "gem", CatZh = "宝石", Icon = "magicite.png", Desc = "无尽的魔法之源，也是所有神秘术士梦寐以求的至宝。它由白昼与黑夜、烈焰与寒冰、秩序与混沌交融而成，拥有化梦境为现实，又将现实化作幻想的力量。",
+                Key = "whiteFire", Zh = "白焰", En = "White fire", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "whiteFire.png", Desc = "巫师学徒有一门常见的功课：创造“一朵永不熄灭的白色火焰”。有名学徒交上了一幅火焰的画像。导师欣赏他的机灵，便把他变成了学徒的画像。",
+            },
+            new CodexEntry {
+                Key = "greyFire", Zh = "灰焰", En = "Grey fire", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "greyFire.png", Desc = "一种暗淡的灰色火焰，只要注入足够法力，就能永远燃烧。它虽然无法灼伤你的身体，却能吞噬你的精神与灵魂——这可严重多了。",
+            },
+            new CodexEntry {
+                Key = "blackFire", Zh = "黑焰", En = "Black fire", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "blackFire.png", Desc = "这是一种破坏性极强的奥术火焰，能点燃周围万物的魔法精华。一旦火焰开始蔓延，即使是法师也很难将其熄灭。",
+            },
+            new CodexEntry {
+                Key = "light", Zh = "光", En = "Light", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "light.png", Desc = "光的本质一直是科学界争论不休的话题。它究竟是粒子，还是波？曾有位科学家提出，光是由一群习惯沿直线飞行的微小萤火虫组成的。难得的是，这一次所有人都达成了一致：把此人赶出讨论现场。",
+            },
+            new CodexEntry {
+                Key = "darkness", Zh = "黑暗", En = "Darkness", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "darkness.png", Desc = "光竭尽全力想要成为宇宙中最快的存在……可无论它去往何处，黑暗总是先一步抵达。光该有多沮丧啊！",
+            },
+            new CodexEntry {
+                Key = "soul", Zh = "灵魂", En = "Soul", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "soul.png", Desc = "每一个生命体的精神核心。倾注了浓厚爱意与心血创造而出的物品，会蕴含创造者的一小部分灵魂，因此具有了滋养他人灵魂的能力。",
+            },
+            new CodexEntry {
+                Key = "ectoplasm", Zh = "灵质", En = "Ectoplasm", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "ectoplasm.png", Desc = "围绕在死者灵魂周围形成的精神物质，通常会呈现出灵魂生前肉身的形态——鬼魂正是由此显现于世。",
+            },
+            new CodexEntry {
+                Key = "astralite", Zh = "星辉石", En = "Astralite", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "astralite.png", Desc = "无论何时触摸这块魔法石头，都能感受到它恒久不散的温热。据一些法术典籍记载，它由石化的阳光制成。然而，魔法师写下的东西向来如此——光有说法，却拿不出半点证据。",
+            },
+            new CodexEntry {
+                Key = "umbralite", Zh = "幽影石", En = "Umbralite", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "umbralite.png", Desc = "一种能抵御阳光的魔法石。在白天，这块石头周围会环绕着淡蓝色光晕。本来只有在月光下才能生长的植物，在幽影石碎片周围也会茁壮成长。",
+            },
+            new CodexEntry {
+                Key = "miasma", Zh = "瘴气", En = "Miasma", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "miasma.png", Desc = "一种遭到诅咒的幽灵物质，会侵染那些发生过骇人罪行的地方。如果任其滋长，它会腐蚀靠近之人的心灵，诱使其犯下种种恶行。",
+            },
+            new CodexEntry {
+                Key = "ichor", Zh = "灵液", En = "Ichor", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "ichor.png", Desc = "据说，这种酷似黄金的物质是某种早已灭绝的宇宙生物留下的血液。如今，它被用作许多药剂的原料——不过它们无一是用来造福世人的。",
+            },
+            new CodexEntry {
+                Key = "eternalFlame", Zh = "永恒火焰", En = "Eternal fire", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "eternalFlame.png", Desc = "这种魔法火焰永远不会熄灭。无论是浇水、吹风，还是燃料耗尽，都不会对其产生影响。即使抽干周围所有法力，它也依然燃烧不止。这一迹象表明，它可以自行产生法力。",
+            },
+            new CodexEntry {
+                Key = "eternalIce", Zh = "永恒寒冰", En = "Eternal ice", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "eternalIce.png", Desc = "这是一个永远不会融化的魔法冰方块。只要注入足够法力，它周围的一切就会持续降温，寒意还会向越来越广的范围蔓延。目前尚无已知方法可以逆转这一过程。",
+            },
+            new CodexEntry {
+                Key = "eternalEther", Zh = "永恒以太", En = "Eternal ether", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "eternalEther.png", Desc = "一种似乎永不枯竭的以太来源。原因倒也简单：它不产生以太，而是将周围的一切转化为以太。要是没有好用的防魔手套，千万别碰它！",
+            },
+            new CodexEntry {
+                Key = "nihilium", Zh = "虚无", En = "Nihilium", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "nihilium.png", Desc = "这种元素仅存在于灭亡世界的废墟中，而且数量极其稀少。没人知道它究竟会带来毁灭，还是仅仅预示着毁灭，但似乎只需它的一个原子，就足以令整个文明走向毁灭。",
+            },
+            new CodexEntry {
+                Key = "magicite", Zh = "魔石", En = "Magicite", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "magicite.png", Desc = "无尽的魔法之源，也是所有神秘术士梦寐以求的至宝。它由白昼与黑夜、烈焰与寒冰、秩序与混沌交融而成，拥有化梦境为现实，又将现实化作幻想的力量。",
             },
             new CodexEntry {
                 Key = "lead", Zh = "铅", En = "Lead", IsMachine = false, Cat = "metal", CatZh = "金属", Icon = "lead.png", Desc = "妖精聪明得很，知道要远离铁；同样，狼人也不敢靠近银。铅对人类有毒，而人类却忍不住把铅加进各种东西里，这足以说明很多问题了吧？",
@@ -278,52 +323,10 @@ namespace FactoryToolbox
                 Key = "protostar", Zh = "原恒星", En = "Protostar", IsMachine = false, Cat = "celestial", CatZh = "天体", Icon = "protostar.png", Desc = "一颗新生的恒星，体积尚小，温度也相对较低，却蕴藏着无限潜能。等它出现在夜空中之后，或许就会成为某个全新星座的一员……",
             },
             new CodexEntry {
-                Key = "luckyStar", Zh = "幸运星", En = "Lucky star", IsMachine = false, Cat = "celestial", CatZh = "天体", Icon = "luckyStar.png", Desc = "这是一颗神出鬼没的星辰，每隔 777 个夜晚才会在天空中出现一次，据说能给目睹它的人带来好运。有幸在它的光辉下出生的人，一生都将受到好运眷顾。",
-            },
-            new CodexEntry {
                 Key = "quasar", Zh = "类星体", En = "Quasar", IsMachine = false, Cat = "celestial", CatZh = "天体", Icon = "quasar.png", Desc = "现存最明亮的光源，由黑洞的无限能量驱动。它向浩瀚虚空投射出两束光，就像一座星际灯塔，为旅人指引方向，警示着他们远离宇宙边缘。",
             },
             new CodexEntry {
-                Key = "whiteFire", Zh = "白焰", En = "White fire", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "whiteFire.png", Desc = "巫师学徒有一门常见的功课：创造“一朵永不熄灭的白色火焰”。有名学徒交上了一幅火焰的画像。导师欣赏他的机灵，便把他变成了学徒的画像。",
-            },
-            new CodexEntry {
-                Key = "greyFire", Zh = "灰焰", En = "Grey fire", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "greyFire.png", Desc = "一种暗淡的灰色火焰，只要注入足够法力，就能永远燃烧。它虽然无法灼伤你的身体，却能吞噬你的精神与灵魂——这可严重多了。",
-            },
-            new CodexEntry {
-                Key = "blackFire", Zh = "黑焰", En = "Black fire", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "blackFire.png", Desc = "这是一种破坏性极强的奥术火焰，能点燃周围万物的魔法精华。一旦火焰开始蔓延，即使是法师也很难将其熄灭。",
-            },
-            new CodexEntry {
-                Key = "light", Zh = "光", En = "Light", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "light.png", Desc = "光的本质一直是科学界争论不休的话题。它究竟是粒子，还是波？曾有位科学家提出，光是由一群习惯沿直线飞行的微小萤火虫组成的。难得的是，这一次所有人都达成了一致：把此人赶出讨论现场。",
-            },
-            new CodexEntry {
-                Key = "darkness", Zh = "黑暗", En = "Darkness", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "darkness.png", Desc = "光竭尽全力想要成为宇宙中最快的存在……可无论它去往何处，黑暗总是先一步抵达。光该有多沮丧啊！",
-            },
-            new CodexEntry {
-                Key = "soul", Zh = "灵魂", En = "Soul", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "soul.png", Desc = "每一个生命体的精神核心。倾注了浓厚爱意与心血创造而出的物品，会蕴含创造者的一小部分灵魂，因此具有了滋养他人灵魂的能力。",
-            },
-            new CodexEntry {
-                Key = "ectoplasm", Zh = "灵质", En = "Ectoplasm", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "ectoplasm.png", Desc = "围绕在死者灵魂周围形成的精神物质，通常会呈现出灵魂生前肉身的形态——鬼魂正是由此显现于世。",
-            },
-            new CodexEntry {
-                Key = "astralite", Zh = "星辉石", En = "Astralite", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "astralite.png", Desc = "无论何时触摸这块魔法石头，都能感受到它恒久不散的温热。据一些法术典籍记载，它由石化的阳光制成。然而，魔法师写下的东西向来如此——光有说法，却拿不出半点证据。",
-            },
-            new CodexEntry {
-                Key = "umbralite", Zh = "幽影石", En = "Umbralite", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "umbralite.png", Desc = "一种能抵御阳光的魔法石。在白天，这块石头周围会环绕着淡蓝色光晕。本来只有在月光下才能生长的植物，在幽影石碎片周围也会茁壮成长。",
-            },
-            new CodexEntry {
-                Key = "miasma", Zh = "瘴气", En = "Miasma", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "miasma.png", Desc = "一种遭到诅咒的幽灵物质，会侵染那些发生过骇人罪行的地方。如果任其滋长，它会腐蚀靠近之人的心灵，诱使其犯下种种恶行。",
-            },
-            new CodexEntry {
-                Key = "ichor", Zh = "灵液", En = "Ichor", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "ichor.png", Desc = "据说，这种酷似黄金的物质是某种早已灭绝的宇宙生物留下的血液。如今，它被用作许多药剂的原料——不过它们无一是用来造福世人的。",
-            },
-            new CodexEntry {
-                Key = "eternalFlame", Zh = "永恒火焰", En = "Eternal fire", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "eternalFlame.png", Desc = "这种魔法火焰永远不会熄灭。无论是浇水、吹风，还是燃料耗尽，都不会对其产生影响。即使抽干周围所有法力，它也依然燃烧不止。这一迹象表明，它可以自行产生法力。",
-            },
-            new CodexEntry {
-                Key = "eternalIce", Zh = "永恒寒冰", En = "Eternal ice", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "eternalIce.png", Desc = "这是一个永远不会融化的魔法冰方块。只要注入足够法力，它周围的一切就会持续降温，寒意还会向越来越广的范围蔓延。目前尚无已知方法可以逆转这一过程。",
-            },
-            new CodexEntry {
-                Key = "eternalEther", Zh = "永恒以太", En = "Eternal ether", IsMachine = false, Cat = "magical", CatZh = "魔法", Icon = "eternalEther.png", Desc = "一种似乎永不枯竭的以太来源。原因倒也简单：它不产生以太，而是将周围的一切转化为以太。要是没有好用的防魔手套，千万别碰它！",
+                Key = "luckyStar", Zh = "幸运星", En = "Lucky star", IsMachine = false, Cat = "celestial", CatZh = "天体", Icon = "luckyStar.png", Desc = "这是一颗神出鬼没的星辰，每隔 777 个夜晚才会在天空中出现一次，据说能给目睹它的人带来好运。有幸在它的光辉下出生的人，一生都将受到好运眷顾。",
             },
             new CodexEntry {
                 Key = "ether", Zh = "以太", En = "Ether", IsMachine = false, Cat = "alchemic", CatZh = "炼金", Icon = "ether.png", Desc = "一种天然纯净的冰冷物质，于高海拔地区形成。几个世纪以来，炼金术士们一直都在试图掌控以太的魔法属性，但收效甚微。如果说炼金术士有什么不擅长的事，那就是炼金术。",
@@ -377,12 +380,6 @@ namespace FactoryToolbox
                 Key = "primordialTime", Zh = "原初之时", En = "Primordial time", IsMachine = false, Cat = "concept", CatZh = "概念", Icon = "primordialTime.png", Desc = "这一元素重现了宇宙最初诞生的瞬间——那些凭空出现、短暂得几乎无法察觉的最初时刻，也正是永恒的开端。",
             },
             new CodexEntry {
-                Key = "hypercube", Zh = "超方块", En = "Hypercube", IsMachine = false, Cat = "concept", CatZh = "概念", Icon = "hypercube.png", Desc = "一个正方体能装下多少个正方形？一个超正方体又能装下多少个正方体？只要增加一个维度，空间就会变得更加广阔，而这种元素就能帮你实现这一点。",
-            },
-            new CodexEntry {
-                Key = "nihilium", Zh = "虚无", En = "Nihilium", IsMachine = false, Cat = "concept", CatZh = "概念", Icon = "nihilium.png", Desc = "这种元素仅存在于灭亡世界的废墟中，而且数量极其稀少。没人知道它究竟会带来毁灭，还是仅仅预示着毁灭，但似乎只需它的一个原子，就足以令整个文明走向毁灭。",
-            },
-            new CodexEntry {
                 Key = "fizzyWater", Zh = "气泡水", En = "Fizzy water", IsMachine = false, Cat = "misc", CatZh = "杂项", Icon = "fizzyWater.png", Desc = "既然你已经知道怎么做气泡水了，只要再倒点霉就能喝上美味的柠檬水了。这不是很棒吗？",
             },
             new CodexEntry {
@@ -414,6 +411,9 @@ namespace FactoryToolbox
             },
             new CodexEntry {
                 Key = "strangeStar", Zh = "奇异星", En = "Strange star", IsMachine = false, Cat = "misc", CatZh = "杂项", Icon = "strangeStar.png", Desc = "一颗完全由奇异物质构成的恒星，其光芒能够转化任何事物。若要在夜空中找到它，请寻找一个形如问号的星座；那颗星就是问号中的点。",
+            },
+            new CodexEntry {
+                Key = "hypercube", Zh = "超方块", En = "Hypercube", IsMachine = false, Cat = "misc", CatZh = "杂项", Icon = "hypercube.png", Desc = "一个正方体能装下多少个正方形？一个超正方体又能装下多少个正方体？只要增加一个维度，空间就会变得更加广阔，而这种元素就能帮你实现这一点。",
             },
             new CodexEntry {
                 Key = "elementOfSurprise", Zh = "惊奇元素", En = "Element of surprise", IsMachine = false, Cat = "misc", CatZh = "杂项", Icon = "elementOfSurprise.png", Desc = "这种元素一旦现身，就会在多元宇宙的边界上打开一道缺口。这道门通往无尽发现、无穷惊喜以及永恒未知，另一侧会有各种意想不到的存在。",

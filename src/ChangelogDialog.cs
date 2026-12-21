@@ -139,7 +139,11 @@ namespace FactoryToolbox
             var intro = Text(L("查看本次更新内容及之前版本的改动。", "Review this release and earlier changes."), true);
             intro.Margin = new Thickness(0, 0, 0, 16);
             panel.Children.Add(intro);
-            AddEntry(panel, "v15", "2026-12-21", true,
+            AddEntry(panel, "v15.2", "2026-12-21", true,
+                L("图鉴分类按游戏原版数据校正：魔石、虚无归入魔法，超方块归入杂项；各分类成员与游戏完全一致，组内顺序按游戏图鉴排列对齐。", "Codex categories are corrected against the original game data: Magicite and Nihilium belong to Magical, Hypercube to Misc; every category matches the game members, and tiles are ordered as in the original compendium."));
+            AddEntry(panel, "v15.1", "2026-12-21", false,
+                L("图鉴详情配方卡改为完整排版：原料图标 + 加号 + 箭头 + 产物图标，颜色原料出色块、数量 ×N；所有合成配方在图鉴完整展示。", "Codex detail recipe cards now use the full layout: ingredient icons plus signs, arrow and product icon; color ingredients render as swatches with counts ×N, and every recipe shows completely in the codex."));
+            AddEntry(panel, "v15", "2026-12-21", false,
                 L("图鉴改为游戏原版双栏布局：左栏按分类分组排列图标方块网格，右栏按游戏顺序展示头部、描述、数值、属性与配方。", "The codex now uses the original two-column layout: the left groups icon tiles by category, while the right shows header, description, values, properties and recipes in the game order."),
                 L("详情区配色对齐游戏原版浅奶油风格：奶油白面板、灰紫头部条、深紫描述卡、浅紫数值条、紫色分区胶囊与浅米粉属性/配方卡，文字对比清晰。", "The detail area adopts the original cream palette: cream panel, gray-purple header bar, dark-purple description card, lavender value bar, purple section capsules and light-pink property/recipe cards with clear contrast."));
             AddEntry(panel, "v14", "2026-12-20", false,

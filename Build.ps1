@@ -7,8 +7,8 @@ New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
 # One version file drives the window title, about dialog, changelog and the package name.
 $versionFile = Join-Path $projectRoot 'version.txt'
 if (-not (Test-Path -LiteralPath $versionFile)) { Set-Content -LiteralPath $versionFile -Value '1' }
-$version = [int]((Get-Content -LiteralPath $versionFile -Raw).Trim())
-if ($Bump) { $version = $version + 1; Set-Content -LiteralPath $versionFile -Value $version }
+$version = ((Get-Content -LiteralPath $versionFile -Raw).Trim())
+if ($Bump) { $version = [string]([int]$version + 1); Set-Content -LiteralPath $versionFile -Value $version }
 $versionSource = Join-Path $sourceDir 'Version.g.cs'
 $versionCode = @"
 namespace FactoryToolbox
@@ -16,6 +16,7 @@ namespace FactoryToolbox
     internal static class AppVersion
     {
         internal const string Number = "$version";
+        internal const string AssemblyVersion = "$version.0.0";
         internal static string Label(bool english) { return (english ? "Factory Toolbox v" : "万物工厂工具箱 v") + Number; }
         internal static string Label(string language) { return Label(language == "en-US"); }
     }

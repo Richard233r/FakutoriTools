@@ -541,34 +541,72 @@ namespace FactoryToolbox
             return card;
         }
 
-        // 配方卡：浅米粉圆角，居中图标 + 说明，复刻游戏配方卡片样式。
+        // 配方卡：浅米粉圆角，完整原料 + 箭头 + 产物排版，对齐合成表页与游戏图鉴。
         private Border GameRecipeCard(RecipeView recipe, bool produced)
         {
-            var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
+            var stack = new StackPanel();
 
-            var productIcon = LoadRecipeIcon(recipe.ProductIcon);
-            if (productIcon != null)
+            var top = new Grid();
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var ingRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            for (var i = 0; i < recipe.Ingredients.Count; i++)
             {
-                stack.Children.Add(new Image
+                if (i > 0)
                 {
-                    Width = 44,
-                    Height = 44,
-                    Source = productIcon,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    Margin = new Thickness(0, 0, 0, 8)
+                    ingRow.Children.Add(new TextBlock
+                    {
+                        Text = "+",
+                        FontSize = 16,
+                        Margin = new Thickness(0, 0, 8, 0),
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Foreground = TextBrown
+                    });
+                }
+                ingRow.Children.Add(BuildIngredientTile(recipe.Ingredients[i]));
+            }
+            Grid.SetColumn(ingRow, 0);
+
+            var arrow = new TextBlock
+            {
+                Text = "→",
+                FontSize = 18,
+                Margin = new Thickness(8, 0, 8, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Foreground = TextAccent
+            };
+            Grid.SetColumn(arrow, 1);
+
+            var product = BuildProductTile(recipe);
+            Grid.SetColumn(product, 2);
+            top.Children.Add(ingRow);
+            top.Children.Add(arrow);
+            top.Children.Add(product);
+            stack.Children.Add(top);
+
+            if (!string.IsNullOrEmpty(recipe.ByproductZh))
+            {
+                stack.Children.Add(new TextBlock
+                {
+                    Text = "副产物：" + recipe.ByproductZh,
+                    FontSize = 12,
+                    Margin = new Thickness(0, 6, 0, 0),
+                    Foreground = TextBrown
                 });
             }
 
-            var summary = string.Join(" + ", recipe.Ingredients.Select(i => i.Kind == "block" ? i.Zh : i.Label));
-            var desc = new TextBlock
+            if (!string.IsNullOrEmpty(recipe.Type))
             {
-                Text = produced ? ("使用 " + summary + " 合成 " + recipe.ProductZh) : (recipe.ProductZh + " 可由 " + summary + " 合成"),
-                FontSize = 12.5,
-                TextAlignment = TextAlignment.Center,
-                TextWrapping = TextWrapping.Wrap,
-                Foreground = TextBrown
-            };
-            stack.Children.Add(desc);
+                stack.Children.Add(new TextBlock
+                {
+                    Text = recipe.Type,
+                    FontSize = 11,
+                    Margin = new Thickness(0, 6, 0, 0),
+                    Foreground = TextBrown
+                });
+            }
 
             var card = new Border
             {
@@ -576,9 +614,147 @@ namespace FactoryToolbox
                 CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(14, 14, 14, 14),
                 Margin = new Thickness(0, 0, 0, 10),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Width = RecipeIndex.CardWidthFor(recipe.Ingredients.Count),
                 Child = stack
             };
             return card;
+        }
+
+        private StackPanel BuildIngredientTile(RecipeIngredientView ing)
+        {
+            var tile = new StackPanel { Width = 80, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+            var displayName = ing.Kind == "block" ? ing.Zh : ing.Label;
+
+            if (ing.Kind == "block")
+            {
+                var icon = LoadRecipeIcon(ing.Icon);
+                if (icon != null)
+                {
+                    tile.Children.Add(new Image
+                    {
+                        Width = 40,
+                        Height = 40,
+                        Source = icon,
+                        Margin = new Thickness(0, 0, 0, 4),
+                        HorizontalAlignment = HorizontalAlignment.Center
+                    });
+                }
+                else
+                {
+                    tile.Children.Add(BuildRecipePlaceholder(40));
+                }
+            }
+            else if (ing.Kind == "color")
+            {
+                tile.Children.Add(BuildColorSwatch(40, ing.Label));
+            }
+            else
+            {
+                tile.Children.Add(BuildRecipePlaceholder(40, ing.Label));
+            }
+
+            var name = new TextBlock
+            {
+                Text = ing.Qty > 1 ? displayName + " ×" + ing.Qty : displayName,
+                FontSize = 12,
+                TextAlignment = TextAlignment.Center,
+                TextWrapping = TextWrapping.Wrap,
+                Foreground = TextDark
+            };
+            tile.Children.Add(name);
+            return tile;
+        }
+
+        private StackPanel BuildProductTile(RecipeView recipe)
+        {
+            var tile = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, MinWidth = 96 };
+            var icon = LoadRecipeIcon(recipe.ProductIcon);
+            if (icon != null)
+            {
+                tile.Children.Add(new Image
+                {
+                    Width = 48,
+                    Height = 48,
+                    Source = icon,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                });
+            }
+            else
+            {
+                tile.Children.Add(BuildRecipePlaceholder(48));
+            }
+            var name = new TextBlock
+            {
+                Text = recipe.ProductZh,
+                FontWeight = FontWeights.SemiBold,
+                FontSize = 13,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                TextWrapping = TextWrapping.Wrap,
+                Foreground = TextDark
+            };
+            tile.Children.Add(name);
+            return tile;
+        }
+
+        private static readonly Dictionary<string, Color> ColorSwatches = new Dictionary<string, Color>
+        {
+            { "黑色", Color.FromRgb(0x26, 0x26, 0x26) },
+            { "白色", Color.FromRgb(0xf2, 0xf2, 0xf2) },
+            { "蓝色", Color.FromRgb(0x3f, 0x8f, 0xdd) },
+            { "棕色", Color.FromRgb(0x8b, 0x5a, 0x2b) },
+            { "绿色", Color.FromRgb(0x4c, 0xaf, 0x50) },
+            { "灰色", Color.FromRgb(0x9e, 0x9e, 0x9e) },
+            { "橙色", Color.FromRgb(0xff, 0x98, 0x00) },
+            { "粉色", Color.FromRgb(0xff, 0x9e, 0xb5) },
+            { "紫色", Color.FromRgb(0x9c, 0x6a, 0xde) },
+            { "红色", Color.FromRgb(0xe0, 0x53, 0x53) },
+            { "黄色", Color.FromRgb(0xff, 0xd2, 0x3f) }
+        };
+
+        private Border BuildColorSwatch(int size, string label)
+        {
+            var box = new Border
+            {
+                Width = size,
+                Height = size,
+                CornerRadius = new CornerRadius(6),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 0, 0, 4),
+                BorderThickness = new Thickness(1),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(60, 169, 126, 107)),
+                Background = GroupPink
+            };
+            if (label != null && ColorSwatches.TryGetValue(label, out var swatch))
+            {
+                box.Background = new SolidColorBrush(swatch);
+            }
+            return box;
+        }
+
+        private Border BuildRecipePlaceholder(int size, string label = null)
+        {
+            var box = new Border
+            {
+                Width = size,
+                Height = size,
+                CornerRadius = new CornerRadius(6),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 0, 0, 4),
+                Background = GroupPink
+            };
+            if (!string.IsNullOrEmpty(label))
+            {
+                box.Child = new TextBlock
+                {
+                    Text = label,
+                    FontSize = 10,
+                    TextAlignment = TextAlignment.Center,
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = TextBrown
+                };
+            }
+            return box;
         }
 
         private Border BuildPlaceholder(int size)
