@@ -139,7 +139,10 @@ namespace FactoryToolbox
             var intro = Text(L("查看本次更新内容及之前版本的改动。", "Review this release and earlier changes."), true);
             intro.Margin = new Thickness(0, 0, 0, 16);
             panel.Children.Add(intro);
-            AddEntry(panel, "v14", "2026-12-20", true,
+            AddEntry(panel, "v15", "2026-12-21", true,
+                L("图鉴改为游戏原版双栏布局：左栏按分类分组排列图标方块网格，右栏按游戏顺序展示头部、描述、数值、属性与配方。", "The codex now uses the original two-column layout: the left groups icon tiles by category, while the right shows header, description, values, properties and recipes in the game order."),
+                L("详情区配色对齐游戏原版浅奶油风格：奶油白面板、灰紫头部条、深紫描述卡、浅紫数值条、紫色分区胶囊与浅米粉属性/配方卡，文字对比清晰。", "The detail area adopts the original cream palette: cream panel, gray-purple header bar, dark-purple description card, lavender value bar, purple section capsules and light-pink property/recipe cards with clear contrast."));
+            AddEntry(panel, "v14", "2026-12-20", false,
                 L("存档页样式对齐存档管理器：内容占宽 80% 居中、左右各 10% 内缩；条目卡片操作按钮右对齐，「打开目录」与「删除」拉开间距；保留列表星号行限高，条目超出可视高度可正常滚动。", "Align the save page styling with the save manager: content is 80% width and centered with 10% side margins; action buttons are right-aligned with spacing between Open Folder and Delete; the list keeps its star-row height limit and scrolls once entries exceed the visible height."),
                 L("图鉴详情头部的图标与名称可点击，跳转合成表并定位到合成出该材料的配方；不存在合成配方的材料不会空切页面。", "The icon and name in the codex detail header are clickable, jumping to the recipe table and locating the recipe that produces that material; materials with no crafting recipe do not trigger an empty navigation."));
             AddEntry(panel, "v13", "2026-12-18", false,
