@@ -9,6 +9,9 @@ $versionFile = Join-Path $projectRoot 'version.txt'
 if (-not (Test-Path -LiteralPath $versionFile)) { Set-Content -LiteralPath $versionFile -Value '1' }
 $version = ((Get-Content -LiteralPath $versionFile -Raw).Trim())
 if ($Bump) { $version = [string]([int]$version + 1); Set-Content -LiteralPath $versionFile -Value $version }
+$vParts = $version.Split('.')
+while ($vParts.Length -lt 4) { $vParts += '0' }
+$assemblyVersion = ($vParts[0..3] -join '.')
 $versionSource = Join-Path $sourceDir 'Version.g.cs'
 $versionCode = @"
 namespace FactoryToolbox
@@ -16,7 +19,7 @@ namespace FactoryToolbox
     internal static class AppVersion
     {
         internal const string Number = "$version";
-        internal const string AssemblyVersion = "$version.0.0";
+        internal const string AssemblyVersion = "$assemblyVersion";
         internal static string Label(bool english) { return (english ? "Factory Toolbox v" : "万物工厂工具箱 v") + Number; }
         internal static string Label(string language) { return Label(language == "en-US"); }
     }
@@ -55,7 +58,7 @@ foreach ($library in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'lib') -
 }
 foreach ($file in @('MainWindow.xaml','Resources.xaml')) { $compilerArgs += '/resource:' + (Join-Path $sourceDir $file) + ',App.' + $file }
 foreach ($page in Get-ChildItem -LiteralPath (Join-Path $sourceDir 'Pages') -Filter '*.xaml') { $compilerArgs += '/resource:' + $page.FullName + ',App.Pages.' + $page.Name }
-foreach ($file in @('Bootstrap.cs','App.cs','Version.g.cs','SettingsController.cs','SettingsRendering.cs','HomePage.cs','RecipeData.cs','CodexData.cs','BlockProperties.cs','RecipeIndex.cs','IconCache.cs','RecipeTablePage.cs','ItemViewerPage.cs','SavePage.cs','ChangelogDialog.cs','AnimatedNavigationSelectionIndicatorBehavior.cs','NotificationCenter.cs','NotificationController.cs','UiButtonHelper.cs')) { $compilerArgs += Join-Path $sourceDir $file }
+foreach ($file in @('Bootstrap.cs','InstanceGuard.cs','App.cs','Version.g.cs','SettingsController.cs','SettingsRendering.cs','HomePage.cs','RecipeData.cs','CodexData.cs','BlockProperties.cs','RecipeIndex.cs','IconCache.cs','RecipeTablePage.cs','ItemViewerPage.cs','SavePage.cs','ChangelogDialog.cs','AnimatedNavigationSelectionIndicatorBehavior.cs','NotificationCenter.cs','NotificationController.cs','UiButtonHelper.cs')) { $compilerArgs += Join-Path $sourceDir $file }
 if ($PrepareResourcesOnly) { return }
 # 资源数量较多，直接命令行会超出 Windows 命令行长度限制，改用编译器响应文件传入全部参数。
 $rsp = Join-Path $projectRoot 'work\csc.rsp'

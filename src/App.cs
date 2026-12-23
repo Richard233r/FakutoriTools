@@ -12,6 +12,7 @@ using System.Linq;
 using Wpf.Ui.Controls;
 
 [assembly: AssemblyTitle("万物工厂工具箱")]
+[assembly: AssemblyProduct("FakutoriTools")]
 [assembly: AssemblyVersion(FactoryToolbox.AppVersion.AssemblyVersion)]
 [assembly: AssemblyFileVersion(FactoryToolbox.AppVersion.AssemblyVersion)]
 [assembly: AssemblyCopyright("Copyright © 2026 Richard阿辰，最终解释权归作者所有")]
