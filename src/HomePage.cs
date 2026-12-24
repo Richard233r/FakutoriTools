@@ -45,6 +45,7 @@ namespace FactoryToolbox
             new Section { Title = "合成表", Subtitle = "177 条配方", Icon = SymbolRegular.Table24, Target = typeof(RecipeTablePage) },
             new Section { Title = "图鉴", Subtitle = "元素与机器详情", Icon = SymbolRegular.Cube24, Target = typeof(ItemViewerPage) },
             new Section { Title = "存档", Subtitle = "游戏存档管理", Icon = SymbolRegular.Save24, Target = typeof(SavePage) },
+            new Section { Title = "模组", Subtitle = "前置与模组开关", Icon = SymbolRegular.PuzzlePiece24, Target = typeof(ModsPage) },
         };
 
         private readonly List<Element> elements = new List<Element>();

@@ -35,8 +35,9 @@ namespace FactoryToolbox
         private RecipeTablePage recipeTablePage;
         private ItemViewerPage itemViewerPage;
         private SavePage savePage;
+        private ModsPage modsPage;
         private NotificationCenter notifications;
-        private NavigationViewItem homeItem, recipeItem, itemViewerItem, saveItem, settingsItem;
+        private NavigationViewItem homeItem, recipeItem, itemViewerItem, saveItem, modItem, settingsItem;
         public FactoryToolboxApp(string[] arguments) { args = arguments; Startup += Start; }
         private static object Load(string resource)
         {
@@ -68,6 +69,7 @@ namespace FactoryToolbox
             recipeItem = (NavigationViewItem)window.FindName("RecipeItem");
             itemViewerItem = (NavigationViewItem)window.FindName("ItemViewerItem");
             saveItem = (NavigationViewItem)window.FindName("SaveItem");
+            modItem = (NavigationViewItem)window.FindName("ModItem");
             settingsItem = (NavigationViewItem)window.FindName("SettingsItem");
             notifications = new NotificationCenter();
             homePage = new HomePage();
@@ -75,6 +77,7 @@ namespace FactoryToolbox
             itemViewerPage = new ItemViewerPage();
             savePage = new SavePage(Array.IndexOf(args, "--verify") >= 0);
             settings = new SettingsController(window, Translate, Array.IndexOf(args, "--verify") >= 0);
+            modsPage = new ModsPage(settings.ConfigDirectory, Array.IndexOf(args, "--verify") >= 0);
             _ = new NotificationController(window, notifications);
             Translate(settings.Values.Language);
             // The sidebar is always expanded: no pane toggle and no automatic collapse.
@@ -82,8 +85,9 @@ namespace FactoryToolbox
             recipeItem.TargetPageType = typeof(RecipeTablePage);
             itemViewerItem.TargetPageType = typeof(ItemViewerPage);
             saveItem.TargetPageType = typeof(SavePage);
+            modItem.TargetPageType = typeof(ModsPage);
             settingsItem.TargetPageType = typeof(SettingsPage);
-            navigation.SetServiceProvider(new PageProvider(homePage, recipeTablePage, itemViewerPage, savePage, settings.Page));
+            navigation.SetServiceProvider(new PageProvider(homePage, recipeTablePage, itemViewerPage, savePage, modsPage, settings.Page));
             homePage.NavigateRequested += type => { if (!navigation.Navigate(type, null)) throw new Exception("Home jump navigation failed to " + type.Name); };
             homePage.OpenRecipeRequested += productZh =>
             {
@@ -114,10 +118,12 @@ namespace FactoryToolbox
             recipeItem.Content = en ? "Recipes" : "合成表";
             itemViewerItem.Content = en ? "Codex" : "图鉴";
             saveItem.Content = en ? "Saves" : "存档";
+            modItem.Content = en ? "Mods" : "模组";
             settingsItem.Content = en ? "Settings" : "设置";
             window.Title = AppVersion.Label(en);
             ((TitleBar)window.FindName("WindowTitleBar")).Title = window.Title;
             if (homePage != null) homePage.RenderLanguage();
+            if (modsPage != null) modsPage.SetLanguage(settings.Values.Language);
         }
         private void Capture(string name) { CaptureElement((FrameworkElement)window.Content, name); }
         private void CaptureElement(FrameworkElement root, string name)
@@ -133,7 +139,7 @@ namespace FactoryToolbox
         {
             try
             {
-                if (navigation.MenuItems.Count != 4 || navigation.FooterMenuItems.Count != 1) throw new Exception("Unexpected navigation entry.");
+                if (navigation.MenuItems.Count != 5 || navigation.FooterMenuItems.Count != 1) throw new Exception("Unexpected navigation entry.");
                 if (navigation.IsPaneToggleVisible) throw new Exception("The sidebar collapse button is still visible.");
                 if (window.Icon == null) throw new Exception("Application icon did not load.");
                 if (((TitleBar)window.FindName("WindowTitleBar")).Icon == null) throw new Exception("Title bar icon did not load.");
@@ -205,6 +211,11 @@ namespace FactoryToolbox
                 await Task.Delay(400); window.UpdateLayout();
                 if (savePage.Content == null || savePage.ActualWidth < 100 || savePage.ActualHeight < 100) throw new Exception("Save page is not visible.");
                 savePage.Verify(); Capture("save-preview.png");
+                // 模组分栏：导航加载并在临时目录自检内嵌前置包、加载器与蓝图模组的安装/卸载。
+                if (!navigation.Navigate(typeof(ModsPage), null)) throw new Exception("Mods page navigation failed.");
+                await Task.Delay(400); window.UpdateLayout();
+                if (modsPage.Content == null || modsPage.ActualWidth < 100 || modsPage.ActualHeight < 100) throw new Exception("Mods page is not visible.");
+                modsPage.Verify(); Capture("mods-preview.png");
                 if (!navigation.Navigate(typeof(HomePage), null)) throw new Exception("Return to home failed.");
                 await Task.Delay(300); window.UpdateLayout();
                 var changelog = ChangelogDialog.Create(window, "zh-CN");
@@ -248,10 +259,10 @@ namespace FactoryToolbox
             return false;
         }
         private sealed class PageProvider : IServiceProvider        {
-            private readonly Page home, recipes, items, saves, preferences;
-            public PageProvider(Page homePage, Page recipeTable, Page itemViewer, Page saveViewer, FrameworkElement settings)
+            private readonly Page home, recipes, items, saves, mods, preferences;
+            public PageProvider(Page homePage, Page recipeTable, Page itemViewer, Page saveViewer, Page modsViewer, FrameworkElement settings)
             {
-                home = homePage; recipes = recipeTable; items = itemViewer; saves = saveViewer; preferences = new SettingsPage { Content = settings };
+                home = homePage; recipes = recipeTable; items = itemViewer; saves = saveViewer; mods = modsViewer; preferences = new SettingsPage { Content = settings };
             }
             public object GetService(Type type)
             {
@@ -259,6 +270,7 @@ namespace FactoryToolbox
                 if (type == typeof(RecipeTablePage)) return recipes;
                 if (type == typeof(ItemViewerPage)) return items;
                 if (type == typeof(SavePage)) return saves;
+                if (type == typeof(ModsPage)) return mods;
                 if (type == typeof(SettingsPage)) return preferences;
                 return null;
             }

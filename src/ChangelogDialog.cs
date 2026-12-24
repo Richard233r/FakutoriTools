@@ -139,7 +139,10 @@ namespace FactoryToolbox
             var intro = Text(L("查看本次更新内容及之前版本的改动。", "Review this release and earlier changes."), true);
             intro.Margin = new Thickness(0, 0, 0, 16);
             panel.Children.Add(intro);
-            AddEntry(panel, "v15.2.1", "2026-12-23", true,
+            AddEntry(panel, "v15.3.0", "2026-12-25", true,
+                L("新增「模组」独立分栏：内置 BepInEx 前置包、蓝图框选无上限模组，以及第三方 FakutoriModLoader 加载器与 FactoryBlueprints 蓝图扩容，开关一键安装 / 卸载，两套前置互斥切换时会先确认。", "New standalone Mods sidebar entry: bundled BepInEx prerequisite, unlimited-blueprint mod, plus the third-party FakutoriModLoader loader and FactoryBlueprints expansion; toggles install / uninstall with one click, and the two prerequisites replace each other after confirmation."),
+                L("模组页支持拖入或选择 .zip 模组压缩包，自动识别是否为本游戏模组并列出已识别条目；游戏目录可自动探测，也可手动指定。", "The mods page accepts dropped or picked .zip packages, recognises Fakutori mods and lists them; the game folder is auto-detected or can be chosen manually."));
+            AddEntry(panel, "v15.2.1", "2026-12-23", false,
                 L("单实例运行：同一版本重复打开时不再另开新窗口，而是直接前置聚焦已打开的窗口，新进程自动退出。", "Single instance: reopening the same version focuses the existing window instead of starting a new one; the second process exits."),
                 L("版本顶替：启动时若检测到更低版本的旧实例在运行，会自动关闭旧版本并由当前新版本接管；已有同版本或更高版本在运行时，则激活已有窗口。", "Version takeover: an older running instance is closed when the newer version starts; an existing same/newer instance is activated instead."));
             AddEntry(panel, "v15.2", "2026-12-21", false,

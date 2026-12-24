@@ -9,4 +9,38 @@
     <FontFamily x:Key="TextThemeFontFamily">/Resources/Fonts/MiSans-Regular.ttf#MiSans</FontFamily>
     <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
     <Thickness x:Key="PagePadding">48,20,48,28</Thickness>
+
+    <!-- 模组开关所需的胶囊开关与色板资源。 -->
+    <SolidColorBrush x:Key="TrackBrush" Color="#21FFFFFF" />
+    <SolidColorBrush x:Key="GlassLineBrush" Color="#21FFFFFF" />
+    <SolidColorBrush x:Key="ChipBackgroundBrush" Color="#17FFFFFF" />
+    <SolidColorBrush x:Key="AccentABrush" Color="#EEF1F6" />
+    <SolidColorBrush x:Key="KnobOnBrush" Color="#14171B" />
+
+    <!-- ══════════ Glass capsule switch ══════════ -->
+    <Style x:Key="GlassSwitch" TargetType="ToggleButton">
+        <Setter Property="Width" Value="54" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Track" Width="54" Height="30" CornerRadius="15"
+                            Background="{StaticResource TrackBrush}"
+                            BorderBrush="{StaticResource GlassLineBrush}" BorderThickness="1">
+                        <Ellipse x:Name="Knob" Width="24" Height="24" Fill="#EEF1F6"
+                                 Margin="3" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentABrush}" />
+                            <Setter TargetName="Track" Property="BorderBrush" Value="Transparent" />
+                            <Setter TargetName="Knob" Property="Fill" Value="{StaticResource KnobOnBrush}" />
+                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

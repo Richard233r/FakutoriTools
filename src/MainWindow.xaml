@@ -31,6 +31,9 @@
                 <ui:NavigationViewItem x:Name="SaveItem" Content="存档" NavigationCacheMode="Enabled">
                     <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Save24" /></ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
+                <ui:NavigationViewItem x:Name="ModItem" Content="模组" NavigationCacheMode="Enabled">
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="PuzzlePiece24" /></ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>
             <ui:NavigationView.FooterMenuItems>
                 <ui:NavigationViewItem x:Name="SettingsItem" Content="设置" NavigationCacheMode="Enabled">

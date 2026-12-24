@@ -37,6 +37,8 @@ $compilerArgs += '/reference:' + (Join-Path $frameworkDir 'System.Xaml.dll')
 $compilerArgs += '/reference:System.Xml.Linq.dll'
 $compilerArgs += '/reference:System.Windows.Forms.dll'
 $compilerArgs += '/reference:System.Drawing.dll'
+$compilerArgs += '/reference:' + (Join-Path $frameworkDir 'System.IO.Compression.dll')
+$compilerArgs += '/reference:' + (Join-Path $frameworkDir 'System.IO.Compression.FileSystem.dll')
 $fontPath = Join-Path $projectRoot 'assets/MiSans-Regular.ttf'
 $fontResources = Join-Path $projectRoot 'work/FactoryToolbox.g.resources'
 New-Item -ItemType Directory -Path (Split-Path $fontResources) -Force | Out-Null
@@ -48,6 +50,9 @@ $iconPath = Join-Path $projectRoot 'assets/AppIcon.ico'
 $compilerArgs += '/win32icon:' + $iconPath
 $compilerArgs += '/resource:' + $iconPath + ',Assets.AppIcon.ico'
 foreach($notice in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'licenses') -File){ $compilerArgs += '/resource:' + $notice.FullName + ',Licenses.' + $notice.Name }
+# 模组 payload：内嵌 BepInEx 前置包、加载器整包与蓝图模组 DLL/补丁，供「模组」分栏开关安装/卸载。
+$payloadDir = Join-Path $projectRoot 'payload'
+foreach ($payload in Get-ChildItem -LiteralPath $payloadDir -File) { $compilerArgs += '/resource:' + $payload.FullName + ',ModPayload.' + $payload.Name }
 foreach($icon in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'assets/recipe-icons') -Filter '*.png'){ $compilerArgs += '/resource:' + $icon.FullName + ',RecipeIcons.' + $icon.Name }
 foreach($icon in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'assets/codex-icons') -Filter '*.png'){ $compilerArgs += '/resource:' + $icon.FullName + ',CodexIcons.' + $icon.Name }
 $backgroundArt = Join-Path $projectRoot 'assets/cover-background.jpg'
@@ -58,7 +63,7 @@ foreach ($library in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'lib') -
 }
 foreach ($file in @('MainWindow.xaml','Resources.xaml')) { $compilerArgs += '/resource:' + (Join-Path $sourceDir $file) + ',App.' + $file }
 foreach ($page in Get-ChildItem -LiteralPath (Join-Path $sourceDir 'Pages') -Filter '*.xaml') { $compilerArgs += '/resource:' + $page.FullName + ',App.Pages.' + $page.Name }
-foreach ($file in @('Bootstrap.cs','InstanceGuard.cs','App.cs','Version.g.cs','SettingsController.cs','SettingsRendering.cs','HomePage.cs','RecipeData.cs','CodexData.cs','BlockProperties.cs','RecipeIndex.cs','IconCache.cs','RecipeTablePage.cs','ItemViewerPage.cs','SavePage.cs','ChangelogDialog.cs','AnimatedNavigationSelectionIndicatorBehavior.cs','NotificationCenter.cs','NotificationController.cs','UiButtonHelper.cs')) { $compilerArgs += Join-Path $sourceDir $file }
+foreach ($file in @('Bootstrap.cs','InstanceGuard.cs','App.cs','Version.g.cs','SettingsController.cs','SettingsRendering.cs','HomePage.cs','RecipeData.cs','CodexData.cs','BlockProperties.cs','RecipeIndex.cs','IconCache.cs','RecipeTablePage.cs','ItemViewerPage.cs','SavePage.cs','ModsPage.cs','ModInstall.cs','ModPackageInspector.cs','ChangelogDialog.cs','AnimatedNavigationSelectionIndicatorBehavior.cs','NotificationCenter.cs','NotificationController.cs','UiButtonHelper.cs')) { $compilerArgs += Join-Path $sourceDir $file }
 if ($PrepareResourcesOnly) { return }
 # 资源数量较多，直接命令行会超出 Windows 命令行长度限制，改用编译器响应文件传入全部参数。
 $rsp = Join-Path $projectRoot 'work\csc.rsp'
@@ -86,7 +91,7 @@ if ($Package) {
     $stage = Join-Path $packageDir ('_stage/' + $displayName + ' 源码')
     if (Test-Path -LiteralPath (Join-Path $packageDir '_stage')) { Remove-Item -LiteralPath (Join-Path $packageDir '_stage') -Recurse -Force }
     New-Item -ItemType Directory -Path $stage -Force | Out-Null
-    foreach ($folder in @('assets','lib','licenses','src','tools')) { Copy-Item -LiteralPath (Join-Path $projectRoot $folder) -Destination $stage -Recurse -Force }
+    foreach ($folder in @('assets','lib','licenses','payload','src','tools')) { Copy-Item -LiteralPath (Join-Path $projectRoot $folder) -Destination $stage -Recurse -Force }
     New-Item -ItemType Directory -Path (Join-Path $stage 'bin') -Force | Out-Null
     Copy-Item -LiteralPath $exePath -Destination (Join-Path $stage ('bin/' + $displayName + '.exe')) -Force
     foreach ($file in @('Build.cmd','Build.ps1','Run.cmd','README.md','version.txt')) { Copy-Item -LiteralPath (Join-Path $projectRoot $file) -Destination $stage -Force }
@@ -107,7 +112,8 @@ $displayName 独立版
 2. 界面库、依赖与 MiSans 字体全部内嵌在 EXE 内，同目录不需要任何 DLL、配置或字体。
 3. 运行需要 Windows 自带的 .NET Framework 4.8（Windows 10 1803 及以上默认自带）。
 4. 设置保存在 %LOCALAPPDATA%\FactoryToolbox\settings.xml，与 EXE 所在位置无关，换文件夹不影响已有设置。
-5. 作者：Richard阿辰
+5. 侧边栏「模组」分栏：先完全退出游戏，再用开关一键安装 / 卸载前置与模组；两套前置（BepInEx 前置包 / FakutoriModLoader）互斥，切换会先确认。也可把模组 .zip 拖进模组页虚线框检测识别。
+6. 作者：Richard阿辰
 
 版权归属：本作归属 Richard阿辰，最终解释权归作者所有，任何人不得随意修改、转发或魔改。
 
